@@ -179,7 +179,7 @@ const SCN = {
     bgS(ctx, '#ffe6a2', '#fff0c8', '#e6c288'); const q = (t % 2.6) / 2.6, fall = ease((q - 0.38) / 0.18);
     const x = q < 0.38 ? lerp(-34, -6, q / 0.38) : lerp(-6, 12, fall);
     fs(ctx, poly([[4, 26], [20, 26], [26, 22], [18, 31], [6, 31]]), '#ffd54a', 1.8);
-    mini(ctx, x, 38 - fall * 4, 60, {coat: '#c4643a', pants: '#4a3a2a', aL: 10 + fall * 160, aR: 10 + fall * 160, rot: -fall * 82, mouth: fall > 0.5 ? 'o' : 'smile', walk: q < 0.38 ? t * 12 : null});
+    mini(ctx, x, 38 - fall * 4, 60, {coat: '#9a7ab0', pants: '#3a3a4a', hair: '#1b1210', aL: 10 + fall * 160, aR: 10 + fall * 160, rot: -fall * 82, mouth: fall > 0.5 ? 'o' : 'smile', walk: q < 0.38 ? t * 12 : null});
     if (q > 0.6) for (let i = 0; i < 3; i++) { const a = t * 6 + i * 2.1; ctx.fillStyle = '#ffcf4a'; ctx.fill(circ(14 + Math.cos(a) * 12, 4 + Math.sin(a) * 4, 2.2)); }
   },
   bike(ctx, t) { bgS(ctx, '#ffe6a2', '#fff0c8', '#e6c288'); const x = -30 + ((t * 18) % 70); for (const dx of [-12, 12]) { ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(x + dx, 14, 8, 0, 7); ctx.stroke(); for (let i = 0; i < 4; i++) { const a = t * 10 + i * 1.57; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + dx, 14); ctx.lineTo(x + dx + Math.cos(a) * 8, 14 + Math.sin(a) * 8); ctx.stroke(); } } ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(x - 12, 14); ctx.lineTo(x, 2); ctx.lineTo(x + 12, 14); ctx.moveTo(x, 2); ctx.lineTo(x + 6, -8); ctx.stroke(); mini(ctx, x, 12, 34, {coat: '#3f8a7a', aL: -30, aR: 40}); },
@@ -252,8 +252,8 @@ export function tvGeom(A, t, size = 1, gapU = 7, dx = 0, dy = 0) {
 }
 const coatShape = (ctx, W, H, k = 1) => {   // the father's brown jacket draped over the TV: shoulders, lapels, buttons, a ragged hem, two sleeves hanging at the sides; the screen's light spills under the hem
   ctx.save(); ctx.lineJoin = 'round'; const lw = Math.max(3, W * 0.03), top = -H * 0.7, hem = H * 0.52;
-  glow(ctx, 0, hem + H * 0.06, W * 0.85, 0.75, '255,214,120');
-  ctx.fillStyle = 'rgba(255,226,140,.9)'; ctx.beginPath(); ctx.ellipse(0, hem + H * 0.1, W * 0.5, H * 0.07, 0, 0, 7); ctx.fill();
+  glow(ctx, 0, hem + H * 0.02, W * 0.5, 0.28, '255,214,120');
+  ctx.fillStyle = 'rgba(255,226,140,.7)'; ctx.beginPath(); ctx.ellipse(0, hem + H * 0.05, W * 0.34, H * 0.03, 0, 0, 7); ctx.fill();
   for (const sg of [-1, 1]) {   // sleeves (behind the body): from the shoulder, drooping past the hem, with a cuff
     const sl = new Path2D(); sl.moveTo(sg * W * 0.5, top + H * 0.3); sl.quadraticCurveTo(sg * W * 0.78, top + H * 0.35, sg * W * 0.84, H * 0.2); sl.lineTo(sg * W * 0.92, hem + H * 0.28); sl.lineTo(sg * W * 0.66, hem + H * 0.3); sl.quadraticCurveTo(sg * W * 0.66, H * 0.1, sg * W * 0.46, top + H * 0.62); sl.closePath(); fs(ctx, sl, '#6a4526', lw);
     fs(ctx, poly([[sg * W * 0.66, hem + H * 0.22], [sg * W * 0.93, hem + H * 0.2], [sg * W * 0.92, hem + H * 0.3], [sg * W * 0.66, hem + H * 0.32]]), '#8a603a', lw * 0.8); }
@@ -273,7 +273,7 @@ function tvG(ctx, {A = null, t = 0, kind = 'couch', t0 = -1, t1 = 1e9, size = 1,
   let kd = kind, lt = (t - Math.max(0, t0)) * rate;
   if (seq) { const base = Math.max(0, t0), tt = period ? (((t - base) % period) + period) % period : t - base; let cur = seq[0]; for (const s of seq) if (tt >= s[0]) cur = s; kd = cur[1]; lt = tt - cur[0]; if (t < base) { kd = seq[0][1]; lt = 0; } }
   ctx.save(); ctx.translate(G.cx + (shake ? Math.sin(t * 70) * shake : 0), G.cy); const sc = clamp(pop, 0.001, 1.15); ctx.scale(sc, sc); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  glow(ctx, 0, 0, W * (0.95 + 0.1 * hot), (0.34 + 0.12 * hot) * (1 - 0.8 * cover), '255,196,100');
+  glow(ctx, 0, 0, W * (0.95 + 0.1 * hot), (0.34 + 0.12 * hot) * (1 - cover), '255,196,100');
   ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.4, W * 0.032); ctx.beginPath(); ctx.moveTo(-W * 0.06, -H / 2); ctx.lineTo(-W * 0.22, -H / 2 - H * 0.34); ctx.moveTo(W * 0.06, -H / 2); ctx.lineTo(W * 0.2, -H / 2 - H * 0.3); ctx.stroke();
   for (const [ax, ay] of [[-W * 0.22, -H / 2 - H * 0.34], [W * 0.2, -H / 2 - H * 0.3]]) fs(ctx, circ(ax, ay, W * 0.03), '#e8c88e', Math.max(2, W * 0.02));
   fs(ctx, rr(-W / 2, -H / 2, W, H, H * 0.16), '#b57a3f', Math.max(2.8, W * 0.036));
@@ -359,4 +359,8 @@ function umbrellaScG(ctx, {open = 1, h = 60, r = 250, lean = 0, down = 0, color 
     ctx.save(); ctx.clip(p); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 4; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(0, cy - D * 1.2); ctx.quadraticCurveTo(i * R * 0.34, cy - D * 0.7, i * R * 0.5, cy + 10); ctx.stroke(); } ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(el(-R * 0.38, cy - D * 0.62, R * 0.2, D * 0.1, -0.5)); ctx.restore(); fs(ctx, rr(-6, cy - D * 1.3, 12, 22, 5), '#5a3a22', 4); }
   ctx.restore();
 }
-Object.assign(PROPS, {umbrellaScG, peelG, tvG, coatFlyG, hatLooseG, paperG, pieG, sillScG, weatherG, verseScG});
+function sliverG(ctx, {A = null, k = 1} = {}) {
+  if (!A?._top || !A._xy) return; const u = A._s, x = A._top[0] - 16 * u, y = A._top[1] - 6 * u;
+  ctx.save(); const g = ctx.createRadialGradient(x, y, 0, x, y, 26 * u * k); g.addColorStop(0, 'rgba(255,214,120,.85)'); g.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, 30 * u * k, 9 * u * k, 0, 0, 7); ctx.fill(); ctx.restore();
+}
+Object.assign(PROPS, {sliverG, umbrellaScG, peelG, tvG, coatFlyG, hatLooseG, paperG, pieG, sillScG, weatherG, verseScG});
