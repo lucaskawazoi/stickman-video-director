@@ -192,19 +192,23 @@ const SCN = {
   dance(ctx, t) { bgS(ctx, '#ffe6a2', '#fff0c8', '#e6c288'); const sw = Math.sin(t * 7); mini(ctx, -16, 38, 52, {coat: '#e2574c', aL: 120 + sw * 30, aR: 120 - sw * 30, lean: sw * 8, bob: -Math.abs(sw) * 2}); mini(ctx, 18, 38, 52, {coat: '#3f8a7a', aL: 120 - sw * 30, aR: 120 + sw * 30, lean: -sw * 8, bob: -Math.abs(Math.cos(t * 7)) * 2}); ctx.fillStyle = INK; ctx.font = '14px GraceCaption'; ctx.fillText('♪', -2, -22 - Math.sin(t * 3) * 3); ctx.fillText('♪', 34, -12 + Math.sin(t * 4) * 3); },
   nap(ctx, t) { bgS(ctx, '#ffe6a2', '#fff0c8', '#e6c288'); fs(ctx, rr(-34, 8, 68, 18, 4), '#9a7ab0', 2); fs(ctx, rr(-34, 2, 20, 12, 4), '#fff4dc', 2); fs(ctx, circ(-24, 2, 7), '#e3b38e', 1.8); ctx.fillStyle = INK; ctx.font = '13px GraceCaption'; for (let i = 0; i < 3; i++) { const q = ((t * 0.6 + i / 3) % 1); ctx.globalAlpha = 1 - q; ctx.fillText('z', -14 + q * 16, -6 - q * 20); } ctx.globalAlpha = 1; },
   guitar(ctx, t) { bgS(ctx, '#ffe6a2', '#fff0c8', '#e6c288'); mini(ctx, 0, 38, 56, {coat: '#b4552f', aL: 70, aR: 30 + Math.sin(t * 9) * 12}); fs(ctx, el(4, 14, 11, 8), '#c4843a', 2); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-6, 12); ctx.lineTo(-26, 0); ctx.stroke(); ctx.fillStyle = INK; ctx.font = '12px GraceCaption'; ctx.fillText('♪', 28, -14 - Math.sin(t * 3) * 3); },
+  hugG(ctx, t) {   // the father and his son hugging at the gate (what the neighbours' screens switch to)
+    bgS(ctx, '#ffd98c', '#fff0c8'); fs(ctx, rr(-52, 20, 104, 24), '#b4b565', 1.8); miniGate(ctx, 30, 24, 0.34);
+    const sw = Math.sin(t * 4) * 2; mini(ctx, -6, 40 + sw * 0.2, 54, {coat: '#efe3c8', pants: '#4a3a2a', aL: 62, aR: 62, mouth: 'smile'}); mini(ctx, 10, 40, 50, {coat: '#c4643a', pants: '#4a3a2a', hair: '#3a2418', aL: 62, aR: 62, mouth: 'smile'});
+    const h = new Path2D(); h.moveTo(0, 6); h.bezierCurveTo(-9, -2, -5, -9, 0, -4); h.bezierCurveTo(5, -9, 9, -2, 0, 6); ctx.save(); ctx.translate(2, -26 - Math.abs(sw)); fs(ctx, h, '#ff4d6d', 1.4); ctx.restore();
+  },
   // ---- Danny's screen: the worst in town (a crowded wall of regrets, flickering between two states), then the story, in a loop
-  collage(ctx, t) {
+  collage(ctx, t) {   // Danny's screen: the worst in town = a loose heap of regrets (sack, coins falling, party, pig), tilted, no grid, no cards
     bgS(ctx, '#ffd98a', '#ffe6a2'); const ph = Math.floor(t * 4.5) % 2;
-    const cells = [[-38, -28], [-13, -28], [13, -28], [38, -28], [-38, 0], [-13, 0], [13, 0], [38, 0], [-38, 28], [-13, 28], [13, 28], [38, 28]];
-    cells.forEach(([cx, cy], i) => {
-      ctx.save(); ctx.translate(cx, cy + (ph ? (i % 2 ? 1 : -1) : 0)); fs(ctx, rr(-11, -11, 22, 22, 3), ph ^ (i & 1) ? '#fff4dc' : '#ffe9b8', 1.3);
-      const k = i % 6;
-      if (k === 0) sackShape(ctx, 0, 0, 0.6, !ph);
-      else if (k === 1) { fs(ctx, poly([[-5, 6], [0, -8], [5, 6]]), '#d6402c', 1.2); coinDot(ctx, -7 + ph * 3, 7, 2); }
-      else if (k === 2) { fs(ctx, el(0, 2, 7, 6), '#f4a6b8', 1.2); fs(ctx, el(0, 4, 3, 2.2), '#e98aa0', 1); ctx.fillStyle = INK; ctx.fill(circ(-2.4, 0, 0.8)); ctx.fill(circ(2.4, 0, 0.8)); }
-      else if (k === 3) { fs(ctx, rr(-6, -8, 12, 16, 1), '#a9743f', 1.2); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(8 + ph * 2, -3); ctx.stroke(); }
-      else if (k === 4) { for (let j = 0; j < 3; j++) coinDot(ctx, -5 + j * 5, -4 + ((t * 14 + j * 5) % 12), 2); }
-      else { fs(ctx, circ(0, 0, 7), '#ffe0a0', 1.3); ctx.strokeStyle = INK; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(0, 4, 3, Math.PI + 0.3, -0.3); ctx.stroke(); ctx.fillStyle = INK; ctx.fill(circ(-2.5, -1.5, 0.9)); ctx.fill(circ(2.5, -1.5, 0.9)); }
+    const items = [[-26, -17, 0, -0.12], [2, -19, 1, 0.1], [28, -14, 2, -0.08], [-28, 15, 3, 0.1], [0, 15, 4, -0.1], [28, 16, 5, 0.12]];
+    items.forEach(([cx, cy, k, rot], i) => {
+      ctx.save(); ctx.translate(cx, cy + (ph ? (i % 2 ? 1.2 : -1.2) : 0)); ctx.rotate(rot); ctx.scale(1.55, 1.55);
+      if (k === 0) sackShape(ctx, 0, 0, 0.62, !ph);
+      else if (k === 1) { fs(ctx, poly([[-6, 8], [0, -9], [6, 8]]), '#d6402c', 1.2); coinDot(ctx, 0, -10, 1.6); for (let j = 0; j < 5; j++) { ctx.fillStyle = ['#3f8a7a', '#ffcf4a', '#9a7ab0'][j % 3]; ctx.fillRect(-9 + j * 4.5, 9 + ((t * 8 + j * 3) % 3), 2, 1.4); } }
+      else if (k === 2) { fs(ctx, el(0, 2, 8, 6.5), '#f4a6b8', 1.2); fs(ctx, el(0, 4, 3.4, 2.4), '#e98aa0', 1); ctx.fillStyle = INK; ctx.fill(circ(-2.6, 0, 0.9)); ctx.fill(circ(2.6, 0, 0.9)); fs(ctx, poly([[-6, -4], [-3, -9], [-1, -4]]), '#f4a6b8', 1); fs(ctx, poly([[6, -4], [3, -9], [1, -4]]), '#f4a6b8', 1); }
+      else if (k === 3) { for (let j = 0; j < 3; j++) coinDot(ctx, -5 + j * 5, -7 + ((t * 14 + j * 5) % 14), 2.3); }
+      else if (k === 4) { for (let j = 0; j < 3; j++) { fs(ctx, el(0, 6 - j * 4, 7, 2.4), '#ffcf4a', 1.1); } coinDot(ctx, 8 + ph, 8, 2); }
+      else { fs(ctx, rr(-6, -3, 12, 11, 2), '#b98a4e', 1.2); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-6, 1); ctx.lineTo(6, 1); ctx.stroke(); coinDot(ctx, 0, -6 + Math.sin(t * 8) * 1.2, 2.2); }
       ctx.restore();
     });
   },
@@ -241,25 +245,32 @@ export const SCENE_KINDS = Object.keys(SCN);
 export const DANNY_SEQ = [[0, 'dBag'], [1.33, 'dLeave'], [1.97, 'dParty'], [3.0, 'dPigs']], DANNY_PERIOD = 4.0;
 
 // ------------------------------------------------------------------ the TV that floats above a head
-export function tvGeom(A, t, size = 1, gapU = 7) {
+export function tvGeom(A, t, size = 1, gapU = 7, dx = 0, dy = 0) {
   const u = A._s, W = 58 * u * size, H = 44 * u * size, bob = Math.sin(t * 1.9 + (A.id?.length || 0) * 1.7) * 1.5 * u * Math.min(1.6, size);
-  const cx = A._top[0], by = A._top[1] - gapU * u * Math.max(1, size * 0.9) + bob;
+  const cx = A._top[0] + dx, by = A._top[1] - gapU * u * Math.max(1, size * 0.9) + bob + dy;
   return {u, W, H, cx, cy: by - H / 2, by, bob};
 }
-const coatShape = (ctx, W, H, k = 1) => {   // a brown coat thrown over the TV: shoulders, a collar, a ragged hem and two hanging sleeves
-  ctx.save(); ctx.lineJoin = 'round'; const w = W * 0.62 * k, top = -H * 0.5 - H * 0.38 * k, bot = H * 0.62;
-  const body = new Path2D(); body.moveTo(-w * 0.45, top + H * 0.08); body.bezierCurveTo(-w * 0.3, top - H * 0.04, w * 0.3, top - H * 0.04, w * 0.45, top + H * 0.08); body.bezierCurveTo(w * 0.85, top + H * 0.2, w * 0.95, H * 0.2, w * 0.9, bot - H * 0.04);
-  for (let i = 0; i < 5; i++) body.lineTo(w * (0.9 - 0.36 * i), bot + (i % 2 ? H * 0.06 : -H * 0.02)); body.lineTo(-w * 0.9, bot - H * 0.04); body.bezierCurveTo(-w * 0.95, H * 0.2, -w * 0.85, top + H * 0.2, -w * 0.45, top + H * 0.08); body.closePath();
-  fs(ctx, body, '#7a5230', Math.max(3, W * 0.03));
-  ctx.save(); ctx.clip(body); ctx.strokeStyle = 'rgba(40,22,10,.35)'; ctx.lineWidth = Math.max(2, W * 0.018); for (const f of [-0.5, -0.15, 0.2, 0.55]) { ctx.beginPath(); ctx.moveTo(w * f * 0.5, top + H * 0.1); ctx.quadraticCurveTo(w * f * 1.3, H * 0.1, w * f * 1.1, bot); ctx.stroke(); } ctx.restore();
-  for (const sg of [-1, 1]) { const sl = new Path2D(); sl.moveTo(sg * w * 0.78, top + H * 0.3); sl.quadraticCurveTo(sg * w * 1.28, H * 0.0, sg * w * 1.12, bot + H * 0.34); sl.lineTo(sg * w * 0.9, bot + H * 0.3); sl.quadraticCurveTo(sg * w * 0.98, H * 0.05, sg * w * 0.66, top + H * 0.34); sl.closePath(); fs(ctx, sl, '#6a4526', Math.max(3, W * 0.03)); }
-  fs(ctx, poly([[-w * 0.2, top + H * 0.02], [0, top + H * 0.2], [w * 0.2, top + H * 0.02], [w * 0.1, top - H * 0.04], [-w * 0.1, top - H * 0.04]]), '#8a603a', Math.max(2.5, W * 0.025));
+const coatShape = (ctx, W, H, k = 1) => {   // the father's brown jacket draped over the TV: shoulders, lapels, buttons, a ragged hem, two sleeves hanging at the sides; the screen's light spills under the hem
+  ctx.save(); ctx.lineJoin = 'round'; const lw = Math.max(3, W * 0.03), top = -H * 0.7, hem = H * 0.52;
+  glow(ctx, 0, hem + H * 0.06, W * 0.85, 0.75, '255,214,120');
+  ctx.fillStyle = 'rgba(255,226,140,.9)'; ctx.beginPath(); ctx.ellipse(0, hem + H * 0.1, W * 0.5, H * 0.07, 0, 0, 7); ctx.fill();
+  for (const sg of [-1, 1]) {   // sleeves (behind the body): from the shoulder, drooping past the hem, with a cuff
+    const sl = new Path2D(); sl.moveTo(sg * W * 0.5, top + H * 0.3); sl.quadraticCurveTo(sg * W * 0.78, top + H * 0.35, sg * W * 0.84, H * 0.2); sl.lineTo(sg * W * 0.92, hem + H * 0.28); sl.lineTo(sg * W * 0.66, hem + H * 0.3); sl.quadraticCurveTo(sg * W * 0.66, H * 0.1, sg * W * 0.46, top + H * 0.62); sl.closePath(); fs(ctx, sl, '#6a4526', lw);
+    fs(ctx, poly([[sg * W * 0.66, hem + H * 0.22], [sg * W * 0.93, hem + H * 0.2], [sg * W * 0.92, hem + H * 0.3], [sg * W * 0.66, hem + H * 0.32]]), '#8a603a', lw * 0.8); }
+  const b2 = new Path2D(); b2.moveTo(-W * 0.17, top); b2.quadraticCurveTo(-W * 0.4, top + H * 0.05, -W * 0.58, top + H * 0.3); b2.lineTo(-W * 0.58, hem - H * 0.02);
+  for (let i = 0; i <= 7; i++) b2.lineTo(-W * 0.58 + W * 1.16 * (i + 1) / 8, hem + (i % 2 ? H * 0.1 : -H * 0.02) + (i === 3 ? H * 0.06 : 0));
+  b2.lineTo(W * 0.58, top + H * 0.3); b2.quadraticCurveTo(W * 0.4, top + H * 0.05, W * 0.17, top); b2.quadraticCurveTo(0, top - H * 0.06, -W * 0.17, top); b2.closePath(); fs(ctx, b2, '#7a5230', lw);
+  ctx.save(); ctx.clip(b2); ctx.strokeStyle = 'rgba(40,22,10,.3)'; ctx.lineWidth = Math.max(2, W * 0.016); for (const f of [-0.42, -0.24, 0.24, 0.42]) { ctx.beginPath(); ctx.moveTo(W * f * 0.7, top + H * 0.3); ctx.quadraticCurveTo(W * f * 1.05, 0, W * f * 0.95, hem); ctx.stroke(); } ctx.restore();
+  fs(ctx, poly([[-W * 0.15, top + H * 0.02], [W * 0.15, top + H * 0.02], [0, top + H * 0.62]]), '#3a2412', lw * 0.7);   // the dark opening
+  for (const sg of [-1, 1]) fs(ctx, poly([[sg * W * 0.16, top + H * 0.0], [sg * W * 0.36, top + H * 0.2], [sg * W * 0.2, top + H * 0.5], [sg * W * 0.02, top + H * 0.64], [sg * W * 0.02, top + H * 0.3]]), '#946a3f', lw * 0.8);   // lapels
+  ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.5; ctx.beginPath(); ctx.moveTo(0, top + H * 0.64); ctx.lineTo(0, hem); ctx.stroke();
+  for (let i = 0; i < 3; i++) { ctx.fillStyle = '#2a1a0e'; ctx.beginPath(); ctx.arc(W * 0.06, top + H * (0.8 + i * 0.22), W * 0.028, 0, 7); ctx.fill(); }
   ctx.restore();
 };
-function tvG(ctx, {A = null, t = 0, kind = 'couch', t0 = -1, t1 = 1e9, size = 1, cover = 0, gapU = 7, seq = null, period = 0, off = 0, hot = 0, shake = 0, onAt = -1} = {}) {
+function tvG(ctx, {A = null, t = 0, kind = 'couch', t0 = -1, t1 = 1e9, size = 1, cover = 0, gapU = 7, seq = null, period = 0, off = 0, hot = 0, shake = 0, onAt = -1, dx = 0, dy = 0, rate = 1} = {}) {
   if (!A || !A._top || !A._xy || (A._alpha ?? 1) <= 0.02 || t < t0 || t >= t1) return;
-  const G = tvGeom(A, t, size, gapU), {W, H} = G, pop = t0 < 0 ? 1 : easeBack((t - t0) / 0.22), age = t - t0;
-  let kd = kind, lt = t - Math.max(0, t0);
+  const G = tvGeom(A, t, size, gapU, dx, dy), {W, H} = G, pop = t0 < 0 ? 1 : easeBack((t - t0) / 0.22), age = t - t0;
+  let kd = kind, lt = (t - Math.max(0, t0)) * rate;
   if (seq) { const base = Math.max(0, t0), tt = period ? (((t - base) % period) + period) % period : t - base; let cur = seq[0]; for (const s of seq) if (tt >= s[0]) cur = s; kd = cur[1]; lt = tt - cur[0]; if (t < base) { kd = seq[0][1]; lt = 0; } }
   ctx.save(); ctx.translate(G.cx + (shake ? Math.sin(t * 70) * shake : 0), G.cy); const sc = clamp(pop, 0.001, 1.15); ctx.scale(sc, sc); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   glow(ctx, 0, 0, W * (0.95 + 0.1 * hot), (0.34 + 0.12 * hot) * (1 - 0.8 * cover), '255,196,100');
@@ -298,12 +309,13 @@ function hatLooseG(ctx, {x0 = 0, y0 = 0, x1 = 0, y1 = 0, t = 0, t0 = 0, d = 0.6,
   ctx.fillStyle = band; ctx.fillRect(-R * 0.83, -R * 0.3, R * 1.66, R * 0.2); ctx.restore();
 }
 // the crumpled speech. origin = centre. lines: text lines; k pop 0..1
-function paperG(ctx, {lines = ['FATHER, I\'M NOT', 'WORTHY TO BE', 'YOUR SON.'], k = 1, rot = 0, size = 26, flat = 0} = {}) {
+function paperG(ctx, {lines = ['FATHER, I\'M NOT', 'WORTHY TO BE', 'YOUR SON.'], k = 1, rot = 0, size = 26, flat = 0, scribble = 0} = {}) {
   if (k <= 0) return; ctx.save(); ctx.rotate(rot); ctx.scale(k, k * (1 - 0.55 * flat)); ctx.lineJoin = 'round';
   const w = 150, h = 40 + lines.length * (size + 4), p = new Path2D(); p.moveTo(-w / 2, -h / 2 + 6); p.lineTo(-w / 6, -h / 2 - 2); p.lineTo(w / 5, -h / 2 + 4); p.lineTo(w / 2, -h / 2); p.lineTo(w / 2 - 5, -h / 6); p.lineTo(w / 2 + 2, h / 3); p.lineTo(w / 2 - 4, h / 2); p.lineTo(w / 6, h / 2 + 5); p.lineTo(-w / 4, h / 2 - 2); p.lineTo(-w / 2, h / 2 + 3); p.lineTo(-w / 2 + 5, 0); p.closePath();
   ctx.fillStyle = 'rgba(40,20,0,.2)'; ctx.save(); ctx.translate(0, 6); ctx.fill(p); ctx.restore(); fs(ctx, p, '#fff6e2', 5);
   ctx.strokeStyle = 'rgba(120,90,50,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-w / 3, -h / 2 + 4); ctx.lineTo(-w / 8, h / 6); ctx.lineTo(w / 5, h / 2 - 2); ctx.moveTo(w / 3, -h / 2 + 4); ctx.lineTo(w / 12, -h / 8); ctx.stroke();
-  ctx.fillStyle = '#3a2a1c'; ctx.font = `${size}px GraceCaption`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * (size + 4)));
+  if (scribble) { ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; lines.forEach((l, i) => { const y0 = (i - (lines.length - 1) / 2) * (size + 4), n = Math.max(3, Math.round(l.length * 0.7)), wd = Math.min(w * 0.72, l.length * size * 0.42); ctx.beginPath(); ctx.moveTo(-wd / 2, y0); for (let j = 1; j <= n; j++) ctx.lineTo(-wd / 2 + wd * j / n, y0 + (j % 2 ? -5 : 5)); ctx.stroke(); }); }
+  else { ctx.fillStyle = '#3a2a1c'; ctx.font = `${size}px GraceCaption`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * (size + 4))); }
   ctx.restore();
 }
 // the pie in Mrs. Lowe's hands (origin = the hand): a tin, a crust with a lattice, a wisp of steam
