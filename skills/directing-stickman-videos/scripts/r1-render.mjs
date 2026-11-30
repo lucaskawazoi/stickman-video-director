@@ -296,47 +296,52 @@ export function painter(tl) {
   function titles(shot, t) {
     for (const ti of shot.titles || []) {
       if (t < ti.t0 || t >= ti.t1) continue;
-      const k = easeOut((t - ti.t0) / 0.2);
-      o.save(); o.translate(ti.x ?? W / 2, ti.y ?? 1500); o.scale(lerp(1.4, 1, k), lerp(1.4, 1, k)); o.globalAlpha = k;
+      const k = easeOut((t - ti.t0) / (ti.inDur || 0.2)), sc = lerp(ti.from ?? 1.4, 1, k), text = typeof ti.text === 'function' ? ti.text(t) : ti.text;
+      o.save(); o.translate(ti.x ?? W / 2, ti.y ?? 1500); o.rotate((ti.rot || 0) * Math.PI / 180); o.scale(sc, sc); o.globalAlpha = Math.min(1, k * 1.6);
       o.font = `${ti.size || 92}px R1Caption`; o.textAlign = 'center'; o.lineJoin = 'round';
-      o.lineWidth = ti.stroke || 14; o.strokeStyle = '#141414'; o.strokeText(ti.text, 0, 0); o.fillStyle = ti.color || '#ffd23f'; o.fillText(ti.text, 0, 0);
+      if (ti.box) { // carimbo: caixa cheia com borda, o texto por cima
+        const m = o.measureText(text), bw = m.width + (ti.size || 92) * 0.7, bh = (ti.size || 92) * 1.34;
+        o.fillStyle = ti.box; o.strokeStyle = '#141414'; o.lineWidth = 12; o.beginPath(); o.roundRect(-bw / 2, -bh * 0.74, bw, bh, 22); o.fill(); o.stroke();
+      }
+      o.lineWidth = ti.stroke ?? 14; o.strokeStyle = '#141414'; if (o.lineWidth) o.strokeText(text, 0, 0); o.fillStyle = ti.color || '#ffd23f'; o.fillText(text, 0, 0);
       o.restore();
     }
   }
   return function frame(t) {
     const i = shots.findIndex(s => t >= s.start && t < s.end), shot = shots[i >= 0 ? i : shots.length - 1];
     const cam = cameraAt(shot, t);
+    const fz = (shot.freeze || []).find(([f0, f1]) => t >= f0 && t < f1), tw = fz ? fz[0] : t; // tempo do mundo
     w.resetTransform(); w.filter = 'none'; w.fillStyle = '#000'; w.fillRect(0, 0, W, H);
     w.save(); w.translate(W / 2, H / 2); w.scale(cam.z, cam.z); w.translate(-cam.x, -cam.y);
     w.drawImage(plate(shot.set, typeof shot.setArgs === 'function' ? shot.setArgs(t) : shot.setArgs), 0, 0, W, H);
     const actors = shot.actors || [];
     const drawProps = layer => { for (const p of shot.props || []) {
-      if ((p.after ? 'after:' + p.after : p.layer || 'back') !== layer || t < (p.t0 ?? -1) || t >= (p.t1 ?? 1e9)) continue;
-      w.save(); w.translate(keyAt(p.keys, t, 'x', p.x), keyAt(p.keys, t, 'y', p.y)); const sc = keyAt(p.keys, t, 's', p.s || 1); w.scale(sc, sc);
-      w.rotate(keyAt(p.keys, t, 'r', p.r || 0)); PROPS[p.type](w, typeof p.args === 'function' ? p.args(t) : p.args || {}); w.restore();
+      if ((p.after ? 'after:' + p.after : p.layer || 'back') !== layer || tw < (p.t0 ?? -1) || tw >= (p.t1 ?? 1e9)) continue;
+      w.save(); w.translate(keyAt(p.keys, tw, 'x', p.x), keyAt(p.keys, tw, 'y', p.y)); const sc = keyAt(p.keys, tw, 's', p.s || 1); w.scale(sc, sc);
+      w.rotate(keyAt(p.keys, tw, 'r', p.r || 0)); PROPS[p.type](w, typeof p.args === 'function' ? p.args(tw) : p.args || {}); w.restore();
     } };
     drawProps('back');
     for (const a of actors) {
-      if (t >= (a.t0 ?? -1) && t < (a.t1 ?? 1e9)) drawActor(a, t, shot); else a._xy = null;
+      if (tw >= (a.t0 ?? -1) && tw < (a.t1 ?? 1e9)) drawActor(a, tw, shot); else a._xy = null;
       drawProps('after:' + a.id);
     }
     for (const a of actors) if (a._xy) drawFrontArms(a);
     drawProps('front');
     for (const fg of shot.fg || []) w.drawImage(plate(fg.set, fg.args), 0, 0, W, H);
-    for (const f of shot.fx || []) particles(f, t, actors);
+    for (const f of shot.fx || []) particles(f, tw, actors);
     w.restore();
     // compose with the shot-entrance blur and grade
     const fr = Math.round((t - shot.start) * tl.fps);
     o.resetTransform(); o.filter = 'none';
     const blur = shot.enter === 'none' ? 0 : [18, 9, 3][fr] || 0;
-    const grade = shot.grade || '';
+    const grade = (typeof shot.grade === 'function' ? shot.grade(t) : shot.grade) || '';
     o.filter = (blur ? `blur(${blur}px) ` : '') + grade || 'none';
     o.drawImage(world, 0, 0);
     o.filter = 'none';
     if (shot.vignette) { const g = o.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(20,10,0,${shot.vignette})`); o.fillStyle = g; o.fillRect(0, 0, W, H); }
     const tint = typeof shot.tint === 'function' ? shot.tint(t) : shot.tint; // ep2: a tint can be a function of t (night falling inside one shot)
     if (tint) { o.fillStyle = tint; o.fillRect(0, 0, W, H); }
-    if (shot.flash) { const q = (t - shot.flash) / 0.25; if (q >= 0 && q < 1) { o.fillStyle = `rgba(255,255,255,${(1 - q) * 0.85})`; o.fillRect(0, 0, W, H); } }
+    for (const fl of [].concat(shot.flash || [])) { const q = (t - fl) / 0.25; if (q >= 0 && q < 1) { o.fillStyle = `rgba(255,255,255,${(1 - q) * 0.85})`; o.fillRect(0, 0, W, H); } }
     const placed = [];
     const hidden = (shot.hideCounters || []).some(([a, b]) => t >= a && t < b);
     if (!hidden) for (const a of actors) if (a._xy) counter(a, t, cam, placed);
