@@ -48,7 +48,7 @@ function emblem(ctx, r, {ink = '#c4643a', fill = null} = {}) {
 // punched in reading order: holes drawn = the first `holes` circles. old 0..1 = a yellowed 1998 card with a cobweb.
 export const CARD = {H: 1.42, R: 0.105, DY: 0.05, spots: [[-0.19, -0.26], [0.19, -0.26], [-0.3, 0], [0, 0], [0.3, 0], [-0.19, 0.26], [0.19, 0.26]]};
 export const cardSpot = (i, w) => [CARD.spots[i][0] * w, (CARD.spots[i][1] + CARD.DY) * w];
-function drawCard(ctx, w, {holes = 0, old = 0, hole = '#3a2a20', glowK = 0, text = true} = {}) {
+function drawCard(ctx, w, {holes = 0, old = 0, hole = '#3a2a20', glowK = 0, text = true, stamp = null} = {}) {
   const h = w * CARD.H, lw = Math.max(1.5, w * 0.022), paper = old ? mix('#fff6e2', '#dcc48c', old) : '#fff6e2', red = old ? mix('#c4643a', '#9a7a5a', old) : '#c4643a';
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (glowK > 0) glow(ctx, 0, 0, w * 1.5, 0.6 * glowK, '255,236,160');
@@ -69,8 +69,12 @@ function drawCard(ctx, w, {holes = 0, old = 0, hole = '#3a2a20', glowK = 0, text
     else { ctx.fillStyle = '#fffdf8'; ctx.fill(el(x, y, r, r)); ctx.strokeStyle = red; ctx.lineWidth = Math.max(1, lw * 0.8); ctx.stroke(el(x, y, r, r));
       if (w >= 150 && text) { ctx.fillStyle = 'rgba(196,100,58,.42)'; ctx.font = `${r * 1.15}px GraceCaption`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), x, y + r * 0.06); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; } } });
   // the bakery's stamp (bottom right) and two lines of small print (bottom left)
-  ctx.save(); ctx.translate(w * 0.21, h / 2 - w * 0.215); ctx.rotate(-0.24); emblem(ctx, w * 0.135, {ink: old ? 'rgba(150,96,64,.75)' : 'rgba(196,100,58,.95)'}); ctx.restore();
-  ctx.strokeStyle = old ? 'rgba(120,90,60,.5)' : 'rgba(58,36,18,.45)'; ctx.lineWidth = Math.max(0.8, w * 0.016); for (const [k, len] of [[0, 0.26], [1, 0.18]]) { ctx.beginPath(); ctx.moveTo(-w * 0.36, h / 2 - w * (0.27 - k * 0.075)); ctx.lineTo(-w * (0.36 - len), h / 2 - w * (0.27 - k * 0.075)); ctx.stroke(); }
+  ctx.save(); ctx.translate(w * 0.02, h / 2 - w * 0.17); ctx.rotate(-0.2); emblem(ctx, w * 0.1, {ink: old ? 'rgba(150,96,64,.75)' : 'rgba(196,100,58,.95)'}); ctx.restore();
+  if (stamp) { // a date stamp instead of the small print: «1998», faded ink, slightly crooked
+    ctx.save(); ctx.translate(-w * 0.255, h / 2 - w * 0.185); ctx.rotate(-0.09); const ink = 'rgba(70,52,110,.82)';
+    ctx.strokeStyle = ink; ctx.lineWidth = Math.max(0.9, w * 0.014); ctx.stroke(rr(-w * 0.135, -w * 0.07, w * 0.27, w * 0.14, w * 0.02));
+    ctx.fillStyle = ink; ctx.font = `${w * 0.118}px GraceCaption`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(stamp, 0, w * 0.008); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.restore(); }
+  else { ctx.strokeStyle = old ? 'rgba(120,90,60,.5)' : 'rgba(58,36,18,.45)'; ctx.lineWidth = Math.max(0.8, w * 0.016); for (const [k, len] of [[0, 0.2], [1, 0.13]]) { ctx.beginPath(); ctx.moveTo(-w * 0.36, h / 2 - w * (0.27 - k * 0.075)); ctx.lineTo(-w * (0.36 - len), h / 2 - w * (0.27 - k * 0.075)); ctx.stroke(); } }
   if (old > 0.3) { // a cobweb in the top-left corner
     ctx.save(); ctx.clip(body); ctx.translate(-w / 2, -h / 2); ctx.strokeStyle = 'rgba(90,80,70,.7)'; ctx.lineWidth = Math.max(0.7, w * 0.01);
     for (let i = 0; i <= 4; i++) { const a = i * Math.PI / 8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * w * 0.42, Math.sin(a) * w * 0.42); ctx.stroke(); }
@@ -83,7 +87,7 @@ function cardG(ctx, {w = 100, rot = 0, dx = 0, dy = 0, ...o} = {}) { ctx.save();
 // the card on its string round A's neck. holes = 7 − the plate (the episode passes both from the same number). held 0..1 = A holds it out with both hands
 // (the card sits between the two drawn hands, the string goes slack); pin = [ux, uy] actor-local spot instead of the chest; swing = extra swing in radians.
 // Leaves A._card = {x, y, w, rot} (world) for the punch and the chad.
-function cardNeckG(ctx, {A = null, t = 0, holes = 0, w = null, old = 0, held = 0, off = [0, 0], pin = null, swing = 0, hole = null, glowK = 0, k = 1} = {}) {
+function cardNeckG(ctx, {A = null, t = 0, holes = 0, w = null, old = 0, held = 0, off = [0, 0], pin = null, swing = 0, hole = null, glowK = 0, k = 1, stamp = null} = {}) {
   if (!A || !A._rt || !A._spec || (A._alpha ?? 1) <= 0.02 || k <= 0) return;
   const Pl = PLANS[A._spec.plan || 'adult'], s = A._s, kid = A._spec.plan === 'kid';
   const W = (w ?? (kid ? 11.5 : 12.5)) * s, H = W * CARD.H, ny = -(Pl.leg + Pl.torso) + 1.2;
@@ -97,7 +101,7 @@ function cardNeckG(ctx, {A = null, t = 0, holes = 0, w = null, old = 0, held = 0
   ctx.save(); ctx.globalAlpha = (A._alpha ?? 1) * clamp(k); ctx.lineCap = 'round';
   for (const n of [nL, nR]) { for (const [col, lw] of [[INK, Math.max(2.4, s * 0.62)], ['#c98f5a', Math.max(1.2, s * 0.3)]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(n[0], n[1]);
     if (held > 0.05) ctx.quadraticCurveTo((n[0] + ex) / 2 - s * 1.5, Math.max(n[1], ey) + s * 5 * ease(held), ex, ey); else ctx.lineTo(ex, ey); ctx.stroke(); } }
-  ctx.translate(cx, cy); ctx.rotate(th); drawCard(ctx, W, {holes, old, hole: hole || '#3a2a20', glowK}); ctx.restore();
+  ctx.translate(cx, cy); ctx.rotate(th); drawCard(ctx, W, {holes, old, hole: hole || '#3a2a20', glowK, stamp}); ctx.restore();
   A._card = {x: cx, y: cy, w: W, rot: th};
 }
 
@@ -149,10 +153,11 @@ function plateScG(ctx, {cam = {z: 1, x: 540, y: 960}, x = 800, y = 470, v = 7, l
 
 // ------------------------------------------------------------------ the kid who holds the card up to the camera (close-up): shoulders and chest, forearms and fists ('under'), thumbs ('over').
 // (cx, cy, w) = the card's centre and width; top = y of the shoulder line. The rig's own head sits above; this covers the rig's body.
-function closeBodyG(ctx, {color = '#2f8a7e', skin = '#e0a982', top = 700, part = 'under', cx = 540, cy = 1190, w = 400, wob = 0} = {}) {
+function closeBodyG(ctx, {color = '#2f8a7e', skin = '#e0a982', top = 700, part = 'under', cx = 540, cy = 1190, w = 400, wob = 0, head = null} = {}) {
   const h = w * CARD.H, bx = w / 2, by = cy + h / 2 + wob; ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (part === 'under') {
-    fs(ctx, rr(cx - 44, top - 150, 88, 200, 16), skin, 8);   // the neck
+    ctx.save(); if (head) { const cp = new Path2D(); cp.rect(-200, -200, 1480, 2400); cp.arc(head[0], head[1], head[2], 0, Math.PI * 2); ctx.clip(cp, 'evenodd'); }
+    fs(ctx, rr(cx - 44, top - 150, 88, 200, 16), skin, 8); ctx.restore();   // the neck, BEHIND the head
     const p = new Path2D(); p.moveTo(cx - 104, top - 34); p.quadraticCurveTo(cx - 300, top - 8, cx - 426, top + 104); p.quadraticCurveTo(cx - 474, top + 160, cx - 474, top + 270); p.lineTo(cx - 474, 1990); p.lineTo(cx + 474, 1990);
     p.lineTo(cx + 474, top + 270); p.quadraticCurveTo(cx + 474, top + 160, cx + 426, top + 104); p.quadraticCurveTo(cx + 300, top - 8, cx + 104, top - 34); p.quadraticCurveTo(cx, top + 40, cx - 104, top - 34); p.closePath();
     fs(ctx, p, color, 9);
@@ -314,6 +319,13 @@ function bakDoorG(ctx) { const {base} = BAKERY, [dx, dtop, dw] = BAKERY.door, do
 const loafRow = (ctx, x, y, w, n = 4) => { for (let i = 0; i < n; i++) { ctx.save(); ctx.translate(x + w * ((i + 0.5) / n), y - 21 + (i % 2) * 4); ctx.rotate(i % 2 ? 0.12 : -0.1); fs(ctx, el(0, 0, w / n * 0.42, 19), i % 2 ? '#d9a066' : '#c98a4a', 4); ctx.restore(); } };
 export const BAKERY = {base: 1290, win: [150, 850, 410, 330], door: [800, 890, 200], hit: [372, 1010]};   // ground line, the window pane [x, y, w, h], the door [x, top of the arch, w], where the ball goes in
 Object.assign(SETS, {
+  gcKitchen() {
+    return ctx => { SETS.gKitchen({time: 'day'})(ctx);
+      fs(ctx, rr(80, 760, 360, 300, 20), '#b5552f', 6); for (let i = 0; i < 4; i++) fs(ctx, el(130 + i * 80, 786, 17, 17), '#fbf1dc', 4);
+      fs(ctx, rr(112, 820, 296, 224, 22), '#f1dfc0', 6); fs(ctx, rr(144, 856, 232, 128, 16), '#c98a4e', 5); fs(ctx, rr(150, 862, 70, 30, 8), 'rgba(255,255,255,.35)', 0);
+      fs(ctx, rr(172, 930, 176, 14, 5), '#8a5a36', 4); fs(ctx, el(260, 918, 46, 18), '#e2b074', 4);   // a tray with a loaf behind the glass
+      fs(ctx, rr(140, 1004, 240, 16, 8), '#c9c0ae', 5); };
+  },
   // the bakery front in daylight: sign with the roundel, a shop window with an awning (broken = a star hole, cracks, glass on the sill), an arched door; the lane out of town on the far left
   gcBakery({broken = false} = {}) {
     return ctx => {
@@ -345,7 +357,7 @@ Object.assign(SETS, {
       const [dx, dtop, dw] = BAKERY.door, door = new Path2D(); door.moveTo(dx, base); door.lineTo(dx, dtop + dw / 2); door.arc(dx + dw / 2, dtop + dw / 2, dw / 2, Math.PI, 0); door.lineTo(dx + dw, base); door.closePath(); fs(ctx, door, WARM.wood, 6);
       fs(ctx, el(dx + dw / 2, dtop + dw / 2 + 6, 50, 60), '#f6e0b0', 4); ctx.fillStyle = WARM.gold; ctx.fill(el(dx + dw - 26, base - 140, 8, 8));
       cobbles(ctx, base, '#dcc29a'); fs(ctx, rr(dx - 40, base - 22, dw + 80, 36, 6), '#cfc3ae', 5);
-      if (broken) { ctx.save(); ctx.translate(wx + ww * 0.62, base + 26); shardsG(ctx, {n: 12, w: 330, seed: 3}); ctx.restore(); }
+      // no glass on the ground: the pale shards sat at head height behind whoever stood in front of the window (they read as horns on Sam). The star hole and the burst say «broken».
     };
   },
   // plain plaster in daylight: the backdrop behind the kid who holds the card to the camera
@@ -363,21 +375,48 @@ Object.assign(SETS, {
         for (let i = 0; i < n; i++) { const x = x0 + w * 0.5 + i * ((x1 - x0 - w) / Math.max(1, n - 1)); ctx.save(); ctx.translate(x, y + (hashN(r * 7.3 + i * 3.1) - 0.5) * 30 * sc); ctx.rotate((hashN(r * 2.1 + i * 5.7) - 0.5) * 0.09); drawCard(ctx, w, {holes: 0, hole: '#3a2a20'}); ctx.restore(); } }
       fs(ctx, poly([[14, 1560], [1066, 1560], [1080, 1640], [0, 1640]]), '#6b4426', 9);                      // the front board's top edge
       fs(ctx, rr(-20, 1640, 1120, 300, 0), '#c48a52', 9); ctx.strokeStyle = dark('#c48a52', 0.22); ctx.lineWidth = 7; ctx.strokeRect(60, 1690, 960, 300);
-      fs(ctx, el(540, 1790, 60, 54), '#f4b942', 9); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(el(520, 1772, 18, 12));
+      fs(ctx, rr(350, 1764, 380, 52, 26), '#f4b942', 9); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fill(rr(384, 1774, 190, 12, 6));
       for (const sx of [0, 1]) { const g = ctx.createLinearGradient(sx ? 1080 : 0, 0, sx ? 900 : 180, 0); g.addColorStop(0, 'rgba(40,20,8,.35)'); g.addColorStop(1, 'rgba(40,20,8,0)'); ctx.fillStyle = g; ctx.fillRect(sx ? 900 : 0, 330, 180, 1230); }
     };
   },
 });
-// the verse parchment in SCREEN space (as verseScG), carrying the reference and the series tag ON the card, and able to LEAVE: `out` 0..1 fades the whole card.
+// the verse parchment in SCREEN space (as verseScG), carrying its reference ON the card, OPAQUE (nothing ghosts through), with a speech TAIL toward the
+// speaker (tail = {x, len}: on the bottom edge at screen x, pointing down) and able to arrive and LEAVE: `in`/`out` 0..1 fade the whole card.
 // labels: [{text, y, size, color, stroke, t0}] pop in like the renderer's titles (scale 1.4 → 1 in 0.2 s). Drawn off-screen first because verseG owns globalAlpha.
 let _vc = null;
-function verseCardG(ctx, {cam = {z: 1, x: 540, y: 960}, out = 0, labels = [], font = 'GraceCaption', t = 0, ...rest} = {}) {
-  const a = 1 - ease(out); if (a <= 0.004) return;
-  _vc ||= createCanvas(1080, 1920); const o = _vc.getContext('2d'); o.clearRect(0, 0, 1080, 1920); PROPS.verseG(o, {...rest, t});
+function verseCardG(ctx, {cam = {z: 1, x: 540, y: 960}, out = 0, in: kin = 1, labels = [], font = 'GraceCaption', tail = null, t = 0, ...rest} = {}) {
+  const a = ease(kin) * (1 - ease(out)); if (a <= 0.004) return;
+  _vc ||= createCanvas(1080, 1920); const o = _vc.getContext('2d'); o.clearRect(0, 0, 1080, 1920);
+  const {lines = [], y = 570, size = 66, lh = 1.32} = rest, bottom = y + (lines.length * size * lh + 90) / 2;
+  if (tail) { const tp = new Path2D(); tp.moveTo(tail.x - 34, bottom - 8); tp.lineTo(tail.x + 34, bottom - 8); tp.lineTo(tail.x + (tail.dx || 0), bottom + (tail.len || 60)); tp.closePath();
+    o.lineJoin = 'round'; o.fillStyle = 'rgba(60,30,10,.25)'; o.save(); o.translate(0, 10); o.fill(tp); o.restore(); o.fillStyle = '#fff6e2'; o.fill(tp); o.lineWidth = 6; o.strokeStyle = '#2a211e'; o.stroke(tp); }
+  PROPS.verseG(o, {...rest, t: -99}); PROPS.verseG(o, {...rest, t});   // twice: the first pass (no words yet) makes the card opaque
+  if (tail) { o.fillStyle = '#fff6e2'; o.fillRect(tail.x - 29, bottom - 12, 58, 15); }   // open the card's bottom line where the tail joins
   for (const L of labels) { if (t < L.t0) continue; const k = easeOut((t - L.t0) / 0.2);
     o.save(); o.translate(540, L.y); o.scale(lerp(1.4, 1, k), lerp(1.4, 1, k)); o.globalAlpha = k; o.font = `${L.size}px ${font}`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.lineJoin = 'round';
     o.lineWidth = L.stroke || 12; o.strokeStyle = '#141414'; o.strokeText(L.text, 0, 0); o.fillStyle = L.color; o.fillText(L.text, 0, 0); o.restore(); }
   ctx.save(); ctx.translate(cam.x, cam.y); ctx.scale(1 / cam.z, 1 / cam.z); ctx.translate(-540, -960); ctx.globalAlpha = a; ctx.drawImage(_vc, 0, 0); ctx.restore();
 }
-Object.assign(PROPS, {verseCardG, bakDoorG, cardG, cardNeckG, punchG, punchHandG, clickG, plateScG, closeBodyG, standG, bakerKitG, hatHeldG, lampPostG, backHeadG, hairWreckG, tuftsG, scissorsG, frogG, watchGhostG, foldChairG, chairFoldedG, shardsG, pieDropG,
+// the wall calendar of the kitchen with a page that TEARS OFF: `from` until t0, then `to` underneath while the torn page flutters down. Origin = calendarG's.
+function calendarTearG(ctx, {t = 0, t0 = 0, from = 'MON', to = 'TUE'} = {}) {
+  PROPS.calendarG(ctx, {day: t < t0 ? from : to}); if (t < t0) return;
+  const p = t - t0; if (p > 1.5) return;
+  ctx.save(); ctx.translate(-26 * p + Math.sin(p * 7.5) * 46 * Math.min(1, p * 2), -30 + 26 * p + 330 * p * p); ctx.rotate(-0.25 * Math.sin(p * 6.3) - 0.5 * p); ctx.globalAlpha = 1 - clamp((p - 1.15) / 0.35);
+  const pg = new Path2D(); pg.moveTo(-88, -52); for (let i = 1; i <= 8; i++) pg.lineTo(-88 + i * 22, -52 + (i % 2 ? 9 : 0)); pg.lineTo(88, 108); pg.lineTo(-88, 108); pg.closePath();   // ragged top edge
+  fs(ctx, pg, '#fbf1dc', 5); ctx.fillStyle = INK; ctx.font = '64px GraceCaption'; ctx.textAlign = 'center'; ctx.fillText(from, 0, 62); ctx.textAlign = 'left';
+  ctx.restore();
+}
+// a puff of flour: n pale blobs bursting out and up from the origin and fading (dur seconds). For hands being dusted off.
+function flourG(ctx, {t = 0, t0 = 0, n = 6, dur = 0.5, r = 60} = {}) {
+  const p = (t - t0) / dur; if (p <= 0 || p >= 1) return; ctx.save(); ctx.globalAlpha = 0.85 * (1 - p) * Math.min(1, p * 8);
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.62 + hashN(i * 7.3) * 0.3, d = r * easeOut(p) * (0.6 + 0.6 * hashN(i * 3.1 + 1)), q = 9 + 13 * hashN(i * 5.7 + 2) + 10 * p;
+    ctx.fillStyle = '#fffaf0'; ctx.fill(el(Math.cos(a) * d, Math.sin(a) * d - 14 * p, q, q)); ctx.strokeStyle = 'rgba(120,96,70,.35)'; ctx.lineWidth = 2; ctx.stroke(el(Math.cos(a) * d, Math.sin(a) * d - 14 * p, q, q)); }
+  ctx.restore();
+}
+// a bead of sweat sliding down beside a face. Origin = where it starts; k 0..1 = how far it has run (h px)
+function sweatG(ctx, {k = 0, s = 1, h = 70} = {}) {
+  if (k <= 0 || k >= 1) return; ctx.save(); ctx.translate(0, h * ease(k)); ctx.scale(s, s); ctx.globalAlpha = Math.min(1, k * 6, (1 - k) * 4);
+  const d = new Path2D(); d.moveTo(0, -15); d.quadraticCurveTo(11, 2, 0, 9); d.quadraticCurveTo(-11, 2, 0, -15); d.closePath(); fs(ctx, d, '#bfe6f5', 3); ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fill(el(-3, 1, 2.2, 3.2)); ctx.restore();
+}
+Object.assign(PROPS, {verseCardG, calendarTearG, sweatG, flourG, bakDoorG, cardG, cardNeckG, punchG, punchHandG, clickG, plateScG, closeBodyG, standG, bakerKitG, hatHeldG, lampPostG, backHeadG, hairWreckG, tuftsG, scissorsG, frogG, watchGhostG, foldChairG, chairFoldedG, shardsG, pieDropG,
   emblemG(ctx, {r = 40, ink = '#c4643a', fill = null} = {}) { emblem(ctx, r, {ink, fill}); }});
