@@ -215,7 +215,7 @@ function drawBadge(ctx, P, b, torsoTop, neckY, flip) {
   if (flip) ctx.scale(-1, 1); // text never mirrors
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const fit = (text, size, maxW) => { ctx.font = `${size}px R1Caption`; const w = ctx.measureText(text).width; return w > maxW ? size * maxW / w : size; };
-  if (b.title) { ctx.fillStyle = '#e8414b'; ctx.fillRect(-bw / 2 + 0.4, -bh / 2 + 0.4, bw - 0.8, 4.6 * k); ctx.font = `${fit(b.title, 3.9 * k, bw - 3)}px R1Caption`; ctx.fillStyle = '#ffffff'; ctx.fillText(b.title, 0, -bh / 2 + 2.8 * k); }
+  if (b.title) { ctx.fillStyle = '#e8414b'; ctx.fillRect(-bw / 2 + 0.4, -bh / 2 + 0.4, bw - 0.8, 4.6 * k); ctx.font = `${fit(b.title, 3.3 * k, bw - 3)}px R1Caption`; ctx.fillStyle = '#ffffff'; ctx.fillText(b.title, 0, -bh / 2 + 2.55 * k); } // título menor que a faixa (o crítico viu «DONA» vazando no branco)
   const top = b.title ? -bh / 2 + 4.6 * k : -bh / 2, mid = (top + bh / 2) / 2 + 0.3;
   if (b.blank || !b.name) { ctx.strokeStyle = '#b9bec9'; ctx.lineWidth = 0.9; ctx.setLineDash([2.2, 1.6]); ctx.beginPath(); ctx.moveTo(-bw * 0.36, mid + 2.2 * k); ctx.lineTo(bw * 0.36, mid + 2.2 * k); ctx.stroke(); ctx.setLineDash([]); }
   else if (multi) {

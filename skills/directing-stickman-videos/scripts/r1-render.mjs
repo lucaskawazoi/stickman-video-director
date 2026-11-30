@@ -354,17 +354,17 @@ export function painter(tl) {
 }
 
 // ---------- captions: accumulate up to 3 words, break on punctuation/pauses ----------
-export function captionGroups(words, keywords = {}, {max = 3, gap = 0.32} = {}) {
+export function captionGroups(words, keywords = {}, {max = 3, gap = 0.32, hold = Infinity, punct = false} = {}) { // hold: a legenda some N s depois da última palavra; punct: mantém «?» e «…»
   const groups = []; let cur = null;
-  const clean = s => s.replace(/["“”«»]/g, '').replace(/[.,:;!?…]+$/g, '').replace(/^[.,:;!?…]+/g, '').toUpperCase();
+  const clean = s => { const x = s.replace(/["“”«»]/g, '').replace(/^[.,:;!?…]+/g, ''), fim = punct ? (/[?]$/.test(x.replace(/[.,:;!…]+$/g, '')) || /\?[.,:;!…]*$/.test(x) ? '?' : /…[.,:;!]*$/.test(x) ? '…' : '') : ''; return x.replace(/[.,:;!?…]+$/g, '').toUpperCase() + fim; };
   words.forEach((wd, i) => {
     const text = clean(wd.w); if (!text) return;
     const prev = words[i - 1];
     if (!cur || cur.words.length >= max || (prev && (/[.,:;!?…"]$/.test(prev.w) || wd.s - prev.e > gap))) { cur = {words: []}; groups.push(cur); }
-    const key = text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const key = text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[?…]/g, '');
     cur.words.push({text, s: wd.s, e: wd.e, color: keywords[key]});
   });
-  groups.forEach((g, i) => { g.start = g.words[0].s - 0.04; g.end = i + 1 < groups.length ? groups[i + 1].words[0].s - 0.04 : g.words.at(-1).e + 0.6; });
+  groups.forEach((g, i) => { g.start = g.words[0].s - 0.04; g.end = Math.min(i + 1 < groups.length ? groups[i + 1].words[0].s - 0.04 : g.words.at(-1).e + 0.6, g.words.at(-1).e + hold); });
   return groups;
 }
 
