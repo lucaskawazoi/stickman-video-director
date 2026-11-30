@@ -15,7 +15,7 @@ export const dark = (hex, k = 0.18) => mix(hex, '#000000', k);
 export const light = (hex, k = 0.25) => mix(hex, '#ffffff', k);
 
 // ---------- body plans ----------
-const PLANS = {
+export const PLANS = {
   adult: {leg: 40, torso: 28, neck: 3, head: 15, sw: 23, hw: 20, upper: 14.5, fore: 13.5, armW: 4.2, legW: 8.6},
   elder: {leg: 42, torso: 28, neck: 3, head: 15, sw: 22, hw: 19, upper: 15, fore: 14, armW: 4, legW: 8},
   kid: {leg: 25, torso: 20, neck: 2, head: 14.5, sw: 18, hw: 17, upper: 10.5, fore: 10, armW: 3.6, legW: 7},
@@ -97,6 +97,7 @@ export function drawCharacter(ctx, spec, st = {}) {
   // shadow
   ctx.fillStyle = 'rgba(30,20,20,.16)'; ctx.fill(ellipse(0, 0.5, P.hw * 0.9, 2.6));
   ctx.save(); ctx.translate(0, bob);
+  if (st.cape) drawCape(ctx, P, st.cape, shY, hipY);
   // legs
   const walk = st.walk;
   const legA = walk == null ? [0, 0] : [Math.sin(walk) * 16, -Math.sin(walk) * 16];
@@ -150,6 +151,15 @@ export function drawCharacter(ctx, spec, st = {}) {
   }
   // neck
   fillStroke(ctx, rrect(-2.4, neckY - 1.5, 4.8, P.neck + 3.5, 1.5), spec.skin, 0.6);
+  if (spec.apron) { // ep4: bib apron over any outfit
+    const ap = new P2D(); ap.roundRect(-P.hw * 0.42, torsoTop + 7, P.hw * 0.84, torsoH + 6, 1.5); fillStroke(ctx, ap, spec.apron);
+    ctx.strokeStyle = INK; ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(-P.hw * 0.3, torsoTop + 7); ctx.lineTo(-3, torsoTop + 0.5); ctx.moveTo(P.hw * 0.3, torsoTop + 7); ctx.lineTo(3, torsoTop + 0.5); ctx.stroke();
+  }
+  if (st.cape) { // knot of the towel at the neck
+    const c = st.cape.color || '#e23b3b';
+    fillStroke(ctx, ellipse(-2.6, torsoTop + 2.2, 2.6, 1.7, -0.5), c, 0.6); fillStroke(ctx, ellipse(2.6, torsoTop + 2.2, 2.6, 1.7, 0.5), c, 0.6); fillStroke(ctx, circle(0, torsoTop + 1.6, 1.5), dark(c, 0.12), 0.6);
+  }
+  if (st.badge && !st.badgeFront) drawBadge(ctx, P, st.badge, torsoTop, neckY, st.flip);
   // arms (behind-head order is fine for front view)
   const armColor = spec.armSkin === false ? o.color : spec.skin;
   const sleeve = o.type === 'dress' ? o.color : o.color;
@@ -169,12 +179,50 @@ export function drawCharacter(ctx, spec, st = {}) {
     fillStroke(ctx, circle(W[0], W[1], P.armW * 0.82), spec.skin);
   };
   if (!st.armsFront) arms.forEach(drawArm);
+  if (st.badge && st.badgeFront) drawBadge(ctx, P, st.badge, torsoTop, neckY, st.flip);
   // head
   ctx.save(); ctx.translate(0, headY); ctx.rotate(rad(st.tilt || 0));
   drawHead(ctx, spec, P.head, st);
   ctx.restore();
   ctx.restore();
   return {arms, drawArm, headTop: headY - P.head * 1.15 + bob, headY: headY + bob, height: -headY + P.head};
+}
+
+// ep4 · cape: a towel tied at the neck, drawn behind the body. flow −1..1 trails it to one side (running), wave = phase.
+function drawCape(ctx, P, cape, shY, hipY) {
+  const c = cape.color || '#e23b3b', f = cape.flow || 0, wv = Math.sin(cape.wave || 0) * (1 + Math.abs(f) * 2.5);
+  const top = shY - 1, bot = hipY + P.leg * (0.5 - Math.abs(f) * 0.18), dx = -f * 26;
+  const p = new P2D();
+  p.moveTo(-P.sw / 2 + 1, top); p.lineTo(P.sw / 2 - 1, top);
+  p.quadraticCurveTo(P.sw * 0.72 + dx * 0.35, (top + bot) / 2, P.hw * 0.86 + dx + wv, bot);
+  p.quadraticCurveTo(dx * 0.9, bot + 4 + wv, -P.hw * 0.86 + dx - wv, bot - 1.5);
+  p.quadraticCurveTo(-P.sw * 0.72 + dx * 0.35, (top + bot) / 2, -P.sw / 2 + 1, top); p.closePath();
+  fillStroke(ctx, p, c);
+  ctx.strokeStyle = dark(c, 0.2); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-3 + dx * 0.4, top + 10); ctx.quadraticCurveTo(-4 + dx * 0.7, (top + bot) / 2, -5 + dx, bot - 4); ctx.moveTo(4 + dx * 0.4, top + 10); ctx.quadraticCurveTo(5 + dx * 0.7, (top + bot) / 2, 7 + dx, bot - 4); ctx.stroke();
+}
+
+// ep4 · crachá: an oversized name badge on a lanyard. badge = {title, name, blank, back, pop (scale), ink (0..1 stamp ring), s (size)}
+function drawBadge(ctx, P, b, torsoTop, neckY, flip) {
+  const k = (b.s || 1) * (b.pop || 1), bw = 27 * k, bh = (b.title ? 16.5 : 13.5) * k, cy = torsoTop + 5.5 + bh / 2;
+  ctx.strokeStyle = b.cord || '#3f7fd6'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-3.6, neckY + 1.5); ctx.lineTo(-bw * 0.22, cy - bh / 2 + 0.5); ctx.moveTo(3.6, neckY + 1.5); ctx.lineTo(bw * 0.22, cy - bh / 2 + 0.5); ctx.stroke();
+  ctx.save(); ctx.translate(0, cy); ctx.rotate(rad(b.tilt || 0));
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fill(rrect(-bw / 2 + 0.6, -bh / 2 + 1, bw, bh, 2));
+  fillStroke(ctx, rrect(-bw / 2, -bh / 2, bw, bh, 2), b.back ? '#cdbf9f' : '#ffffff');
+  fillStroke(ctx, rrect(-2.6 * k, -bh / 2 - 1.6 * k, 5.2 * k, 3 * k, 0.8), '#9aa3b2', 0.6); // clip
+  if (b.back) { ctx.strokeStyle = '#b3a37f'; ctx.lineWidth = 0.6; for (const y of [-bh * 0.18, bh * 0.05, bh * 0.28]) { ctx.beginPath(); ctx.moveTo(-bw * 0.36, y); ctx.lineTo(bw * 0.36, y); ctx.stroke(); } ctx.restore(); return; }
+  if (flip) ctx.scale(-1, 1); // text never mirrors
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const fit = (text, size, maxW) => { ctx.font = `${size}px R1Caption`; const w = ctx.measureText(text).width; return w > maxW ? size * maxW / w : size; };
+  if (b.title) { ctx.fillStyle = '#e8414b'; ctx.fillRect(-bw / 2 + 0.4, -bh / 2 + 0.4, bw - 0.8, 4.6 * k); ctx.font = `${fit(b.title, 3.9 * k, bw - 3)}px R1Caption`; ctx.fillStyle = '#ffffff'; ctx.fillText(b.title, 0, -bh / 2 + 2.8 * k); }
+  const top = b.title ? -bh / 2 + 4.6 * k : -bh / 2, mid = (top + bh / 2) / 2 + 0.3;
+  if (b.blank || !b.name) { ctx.strokeStyle = '#b9bec9'; ctx.lineWidth = 0.9; ctx.setLineDash([2.2, 1.6]); ctx.beginPath(); ctx.moveTo(-bw * 0.36, mid + 2.2 * k); ctx.lineTo(bw * 0.36, mid + 2.2 * k); ctx.stroke(); ctx.setLineDash([]); }
+  else {
+    const maxH = (bh / 2 - top) * 0.86; ctx.font = `${Math.min(maxH, fit(b.name, maxH, bw - 3.4))}px R1Caption`;
+    ctx.fillStyle = b.color || INK; ctx.fillText(b.name, 0, mid + 0.5);
+    if (b.ink) { ctx.globalAlpha = b.ink; ctx.strokeStyle = '#3558c9'; ctx.lineWidth = 1.4; ctx.stroke(ellipse(0, mid, bw * 0.62, bh * 0.62)); ctx.globalAlpha = 1; }
+  }
+  ctx.restore();
 }
 
 export function bodyMetrics(spec) {

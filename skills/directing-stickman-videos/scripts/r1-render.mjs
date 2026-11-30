@@ -72,6 +72,22 @@ function blinkAt(a, t) {
   return q < 0.13 ? Math.sin(q / 0.13 * Math.PI) : 0;
 }
 
+// ep4 · crachá (name badge) and cape states for an actor at time t
+function badgeAt(a, t) {
+  if (!a.badge) return null;
+  const b = Array.isArray(a.badge) ? stepAt(a.badge, t, null) : a.badge; if (!b) return null;
+  if (b.stampAt == null) return b;
+  const q = (t - b.stampAt) / 0.32, ink = (t - b.stampAt) / 1.1;
+  if (q < 0) return {...b, name: null, blank: true};
+  return {...b, pop: q < 1 ? 1 + 0.38 * Math.sin(q * Math.PI) : 1, ink: ink < 1 ? 1 - ink : 0};
+}
+function capeAt(a, t) {
+  if (!a.cape) return null;
+  const c = typeof a.cape === 'function' ? a.cape(t) : Array.isArray(a.cape) ? stepAt(a.cape, t, null) : a.cape; if (!c) return null;
+  const o = c === true ? {} : c;
+  return {...o, wave: t * (o.speed || 2.2) + hash(a.id) * 6};
+}
+
 // ---------- painter ----------
 export function painter(tl) {
   const W = tl.W, H = tl.H, SS = 1.5;
@@ -124,7 +140,7 @@ export function painter(tl) {
     let top;
     if (spec.kind === 'baby') { top = drawBaby(w, spec, {...st, arms: stepAt(a.arms, t, false)}).headTop; } // ep2: tiny arms for the baby's hug back
     else {
-      const r = drawCharacter(w, spec, {...st, armsFront: !!a.armsFront});
+      const r = drawCharacter(w, spec, {...st, armsFront: !!a.armsFront, flip: !!a.flip, badge: badgeAt(a, t), badgeFront: !!a.badgeFront, cape: capeAt(a, t)});
       top = r.headTop;
       a._arms = r; // arms drawn later when armsFront (over a hug partner)
     }
@@ -357,7 +373,7 @@ function mixAudio(tl, video, target) {
   let n = 2;
   if (A.music) {
     args.push('-stream_loop', '-1', '-i', A.music.path);
-    filters.push(`[${n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${tl.duration},volume=${A.music.gain},afade=t=in:d=0.4,afade=t=out:st=${tl.duration - 2.5}:d=2.5[m]`);
+    filters.push(`[${n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${tl.duration},volume=${A.music.gain},afade=t=in:d=${A.music.fadeIn ?? 0.4}${(A.music.fadeOut ?? 2.5) > 0 ? `,afade=t=out:st=${tl.duration - (A.music.fadeOut ?? 2.5)}:d=${A.music.fadeOut ?? 2.5}` : ''}[m]`); // ep4: fadeOut 0 = the bed reaches the last frame (loop)
     buses.push('[m]'); n++;
   }
   for (const b of A.beds || []) {
