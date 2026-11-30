@@ -275,7 +275,7 @@ export function painter(tl) {
     }
   }
   function captions(t) {
-    const G = tl.captionGroups; const g = G.find(g => t >= g.start && t < g.end); if (!g) return;
+    const G = tl.captionGroups; const g = G.find(g => t >= g.start && t < g.end); if (!g || g.hidden) return;
     const shown = g.words.filter(x => t >= x.s - 0.02);
     if (!shown.length) return;
     o.font = '112px R1Caption'; o.textBaseline = 'alphabetic';
@@ -358,6 +358,7 @@ export function captionGroups(words, keywords = {}, {max = 3, gap = 0.32, hold =
   const groups = []; let cur = null;
   const clean = s => { const x = s.replace(/["“”«»]/g, '').replace(/^[.,:;!?…]+/g, ''), fim = punct ? (/[?]$/.test(x.replace(/[.,:;!…]+$/g, '')) || /\?[.,:;!…]*$/.test(x) ? '?' : /…[.,:;!]*$/.test(x) ? '…' : '') : ''; return x.replace(/[.,:;!?…]+$/g, '').toUpperCase() + fim; };
   words.forEach((wd, i) => {
+    if (wd.hide) { groups.push({words: [{text: '', s: wd.s, e: wd.e}], hidden: true}); cur = null; return; } // palavra dita mas mostrada de outro jeito (letra grande): encerra a legenda anterior
     const text = clean(wd.w); if (!text) return;
     const prev = words[i - 1];
     if (!cur || cur.words.length >= max || (prev && (/[.,:;!?…"]$/.test(prev.w) || wd.s - prev.e > gap))) { cur = {words: []}; groups.push(cur); }
