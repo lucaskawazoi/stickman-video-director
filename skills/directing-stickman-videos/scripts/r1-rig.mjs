@@ -203,10 +203,11 @@ function drawCape(ctx, P, cape, shY, hipY) {
 
 // ep4 · crachá: an oversized name badge on a lanyard. badge = {title, name, blank, back, pop (scale), ink (0..1 stamp ring), s (size)}
 function drawBadge(ctx, P, b, torsoTop, neckY, flip) {
-  const k = (b.s || 1) * (b.pop || 1), bw = 27 * k, bh = (b.title ? 16.5 : 13.5) * k, cy = torsoTop + 5.5 + bh / 2;
+  const linhas = String(b.name || '').split('\n'), multi = linhas.length > 1;
+  const k = (b.s || 1) * (b.pop || 1), bw = 27 * k, bh = (multi ? (b.title ? 4.6 : 0) + linhas.length * 7.4 + 2.2 : b.title ? 16.5 : 13.5) * k, cy = torsoTop + 5.5 + bh / 2;
   ctx.strokeStyle = b.cord || '#3f7fd6'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-3.6, neckY + 1.5); ctx.lineTo(-bw * 0.22, cy - bh / 2 + 0.5); ctx.moveTo(3.6, neckY + 1.5); ctx.lineTo(bw * 0.22, cy - bh / 2 + 0.5); ctx.stroke();
-  ctx.save(); ctx.translate(0, cy); ctx.rotate(rad(b.tilt || 0));
+  ctx.save(); ctx.translate(0, cy); ctx.rotate(rad(b.tilt || 0)); if (b.sx != null) ctx.scale(Math.max(0.04, b.sx), 1); // sx: o crachá girando no cordão
   ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fill(rrect(-bw / 2 + 0.6, -bh / 2 + 1, bw, bh, 2));
   fillStroke(ctx, rrect(-bw / 2, -bh / 2, bw, bh, 2), b.back ? '#cdbf9f' : '#ffffff');
   fillStroke(ctx, rrect(-2.6 * k, -bh / 2 - 1.6 * k, 5.2 * k, 3 * k, 0.8), '#9aa3b2', 0.6); // clip
@@ -217,7 +218,10 @@ function drawBadge(ctx, P, b, torsoTop, neckY, flip) {
   if (b.title) { ctx.fillStyle = '#e8414b'; ctx.fillRect(-bw / 2 + 0.4, -bh / 2 + 0.4, bw - 0.8, 4.6 * k); ctx.font = `${fit(b.title, 3.9 * k, bw - 3)}px R1Caption`; ctx.fillStyle = '#ffffff'; ctx.fillText(b.title, 0, -bh / 2 + 2.8 * k); }
   const top = b.title ? -bh / 2 + 4.6 * k : -bh / 2, mid = (top + bh / 2) / 2 + 0.3;
   if (b.blank || !b.name) { ctx.strokeStyle = '#b9bec9'; ctx.lineWidth = 0.9; ctx.setLineDash([2.2, 1.6]); ctx.beginPath(); ctx.moveTo(-bw * 0.36, mid + 2.2 * k); ctx.lineTo(bw * 0.36, mid + 2.2 * k); ctx.stroke(); ctx.setLineDash([]); }
-  else {
+  else if (multi) {
+    const lh = (bh / 2 - top - 1.6 * k) / linhas.length; ctx.fillStyle = b.color || INK;
+    linhas.forEach((l, i) => { ctx.font = `${Math.min(lh * 0.92, fit(l, lh * 0.92, bw - 3.4))}px R1Caption`; ctx.fillText(l, 0, top + 1.1 * k + lh * (i + 0.5)); });
+  } else {
     const maxH = (bh / 2 - top) * 0.86; ctx.font = `${Math.min(maxH, fit(b.name, maxH, bw - 3.4))}px R1Caption`;
     ctx.fillStyle = b.color || INK; ctx.fillText(b.name, 0, mid + 0.5);
     if (b.ink) { ctx.globalAlpha = b.ink; ctx.strokeStyle = '#3558c9'; ctx.lineWidth = 1.4; ctx.stroke(ellipse(0, mid, bw * 0.62, bh * 0.62)); ctx.globalAlpha = 1; }

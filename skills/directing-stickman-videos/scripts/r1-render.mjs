@@ -76,6 +76,12 @@ function blinkAt(a, t) {
 function badgeAt(a, t) {
   if (!a.badge) return null;
   const b = Array.isArray(a.badge) ? stepAt(a.badge, t, null) : a.badge; if (!b) return null;
+  if (b.flipAt != null) { // a virada: o verso gira no cordão e mostra a frente
+    const q = (t - b.flipAt) / 0.16;
+    if (q < -1) return {back: true, s: b.s};
+    if (q < 0) return {back: true, s: b.s, sx: -q};
+    return {...b, sx: q < 1 ? q : undefined, pop: q >= 1 && q < 3 ? 1 + 0.22 * Math.sin((q - 1) / 2 * Math.PI) : 1};
+  }
   if (b.stampAt == null) return b;
   const q = (t - b.stampAt) / 0.32, ink = (t - b.stampAt) / 1.1;
   if (q < 0) return {...b, name: null, blank: true};
