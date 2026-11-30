@@ -211,6 +211,20 @@ export const SETS = {
       const g = ctx.createRadialGradient(560, 1000, 40, 560, 1000, 700); g.addColorStop(0, 'rgba(255,214,140,.35)'); g.addColorStop(1, 'rgba(255,214,140,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
     };
   },
+  cityNight({lit = 0} = {}) { // ep2: a building across town at night; one big window that lights up (lit 0..1)
+    return ctx => {
+      const g = ctx.createLinearGradient(0, 0, 0, 1500); g.addColorStop(0, '#0f1638'); g.addColorStop(1, '#2a2f5e'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = '#ffffff'; for (const [x, y] of [[90, 140], [260, 300], [480, 120], [700, 240], [960, 160], [880, 380]]) ctx.fill(el(x, y, 4, 4));
+      fs(ctx, rr(-40, 430, 1160, 1600, 10), '#8f86bd', 8);
+      ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 3; for (let y = 470; y < 1900; y += 52) for (let x = (Math.round(y / 52) % 2) ? -60 : 0; x < 1080; x += 120) ctx.strokeRect(x, y, 120, 52);
+      for (const [x, y] of [[70, 520], [800, 520], [70, 1420], [800, 1420]]) { fs(ctx, rr(x, y, 210, 260, 8), '#f4efe6', 6); fs(ctx, rr(x + 16, y + 16, 178, 228, 4), '#1c2140', 4); }
+      fs(ctx, rr(300, 760, 480, 600, 12), '#f4efe6', 10);
+      fs(ctx, rr(326, 786, 428, 548, 4), mix('#1c2140', '#ffd98a', lit), 5);
+      if (lit > 0) { const r = ctx.createRadialGradient(540, 1060, 30, 540, 1060, 620); r.addColorStop(0, `rgba(255,210,120,${0.45 * lit})`); r.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = r; ctx.fillRect(0, 400, 1080, 1400); }
+      ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(540, 786); ctx.lineTo(540, 1334); ctx.moveTo(326, 1060); ctx.lineTo(754, 1060); ctx.stroke();
+      fs(ctx, rr(280, 1340, 520, 40, 8), '#f4efe6', 6);
+    };
+  },
   void() {
     return ctx => { SETS.street({sat: 0.05, bunt: false})(ctx); ctx.fillStyle = 'rgba(70,72,78,.35)'; ctx.fillRect(0, 0, 1080, 1920); };
   },
@@ -264,6 +278,26 @@ export const PROPS = {
   cloudGrey(ctx) { cloud(ctx, -110, 0, 1.4, '#7c7f86'); ctx.strokeStyle = '#9aa3b5'; ctx.lineWidth = 5; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-80 + i * 34, 60); ctx.lineTo(-92 + i * 34, 100); ctx.stroke(); } },
   calendar(ctx, {day = 1} = {}) { fs(ctx, rr(-70, -80, 140, 160, 10), '#ffffff'); fs(ctx, rr(-70, -80, 140, 44, 10), '#e8414b'); ctx.fillStyle = INK; ctx.font = 'bold 70px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(day), 0, 50); ctx.textAlign = 'left'; },
   cane(ctx) { ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 150); ctx.arc(-14, 0, 14, 0, Math.PI, true); ctx.stroke(); ctx.strokeStyle = '#8a5a36'; ctx.lineWidth = 6; ctx.stroke(); },
+  lamp(ctx, {on = 1} = {}) { // ep2: street lamp; origin at the foot of the pole
+    fs(ctx, rr(-12, -760, 24, 760, 6), '#3a3f4a'); fs(ctx, rr(-40, -20, 80, 26, 6), '#3a3f4a');
+    const hd = new Path2D(); hd.moveTo(-60, -760); hd.lineTo(60, -760); hd.lineTo(36, -810); hd.lineTo(-36, -810); hd.closePath(); fs(ctx, hd, '#3a3f4a');
+    fs(ctx, el(0, -752, 44, 18), on ? '#ffe9a6' : '#8a8f9a', 4);
+    if (on) { const g = ctx.createRadialGradient(0, -700, 20, 0, -250, 560); g.addColorStop(0, 'rgba(255,220,140,.5)'); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(-560, -760, 1120, 900); }
+  },
+  glowWindow(ctx, {on = 1} = {}) { // ep2: a small window that lights up far away
+    if (on > 0) { const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 240); g.addColorStop(0, `rgba(255,225,140,${0.9 * on})`); g.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = g; ctx.fillRect(-240, -240, 480, 480); }
+    fs(ctx, rr(-40, -50, 80, 100, 4), mix('#1c2140', '#fff3c4', on), 4); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(0, 50); ctx.moveTo(-40, 0); ctx.lineTo(40, 0); ctx.stroke();
+    if (false) { const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 160); g.addColorStop(0, `rgba(255,210,120,${0.55 * on})`); g.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = g; ctx.fillRect(-160, -160, 320, 320); }
+  },
+  curtain(ctx, {open = 0, w = 206, h = 286, c = '#d8566b'} = {}) { // ep3: two panels over a window; origin = window top-left; open 0 (closed) .. 1 (pulled to the sides)
+    const pw = Math.max(18, (w / 2) * (1 - 0.82 * open));
+    for (const [x0, dir] of [[0, 1], [w - pw, -1]]) {
+      fs(ctx, rr(x0, -6, pw, h + 6, 4), c, 4);
+      ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 3;
+      for (let k = 1; k < 4; k++) { const x = x0 + (pw * k) / 4; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + dir * 4, h); ctx.stroke(); }
+    }
+    fs(ctx, rr(-10, -16, w + 20, 14, 6), '#6b4a2e', 3);
+  },
   heart(ctx) { const h = new Path2D(); h.moveTo(0, 18); h.bezierCurveTo(-30, -2, -18, -26, 0, -10); h.bezierCurveTo(18, -26, 30, -2, 0, 18); fs(ctx, h, '#ff4d6d', 3); },
   photo(ctx, {baby = {kind: 'baby', skin: '#8a5a3c', blanket: '#f3d36b', hairColor: '#1f1512'}} = {}) { // framed photo of a grey newborn in a crib
     ctx.save(); ctx.rotate(-0.04);

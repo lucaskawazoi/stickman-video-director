@@ -329,6 +329,16 @@ export function drawBaby(ctx, spec, st = {}) {
   ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.beginPath();
   if (ex.mouth === 'wail' || ex.mouth === 'sad') { ctx.moveTo(-1.6, 5.4); ctx.quadraticCurveTo(0, 4.2, 1.6, 5.4); } else { ctx.moveTo(-1.4, 4.6); ctx.quadraticCurveTo(0, 5.8, 1.4, 4.6); }
   ctx.stroke();
+  if (ex.tears) { ctx.fillStyle = '#7fc8ff'; for (const sg of [-1, 1]) { const tp = new P2D(); tp.moveTo(sg * 4.6, 2.4); tp.quadraticCurveTo(sg * 6.4, 6.4, sg * 4.6, 7.2); tp.quadraticCurveTo(sg * 3, 6.4, sg * 4.6, 2.4); fillStroke(ctx, tp, '#7fc8ff', 0.5); } }
   ctx.restore();
+  if (st.arms === 'L' || st.arms === 'R') { // ep2: baby on the shoulder, both arms around the neck of whoever is on that side
+    const sg = st.arms === 'L' ? -1 : 1;
+    for (const [x0, y0, x1, y1, x2, y2] of [[sg * 8, 4, sg * 22, -2, sg * 30, -10], [-sg * 6, 8, sg * 6, 12, sg * 24, 8]]) {
+      ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 5.2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.stroke();
+      ctx.strokeStyle = spec.skin; ctx.lineWidth = 3.4; ctx.stroke(); fillStroke(ctx, circle(x2, y2, 2.6), spec.skin, 0.8);
+    }
+  } else if (st.arms) { // ep2: the baby hugs back (two little arms up around the parent's neck)
+    for (const sg of [-1, 1]) { ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 5.2; ctx.beginPath(); ctx.moveTo(sg * 9, 6); ctx.quadraticCurveTo(sg * 17, -4, sg * 13, -15); ctx.stroke(); ctx.strokeStyle = spec.skin; ctx.lineWidth = 3.4; ctx.stroke(); fillStroke(ctx, circle(sg * 13, -15, 2.6), spec.skin, 0.8); }
+  }
   return {headTop: -4 - R};
 }

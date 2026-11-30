@@ -122,7 +122,7 @@ export function painter(tl) {
     w.save(); w.globalAlpha = alpha; w.translate(x, y); w.scale(s * (a.flip ? -1 : 1), s);
     if (sat < 0.995) w.filter = `saturate(${sat.toFixed(3)}) brightness(${(0.9 + 0.1 * sat).toFixed(3)})`;
     let top;
-    if (spec.kind === 'baby') { top = drawBaby(w, spec, st).headTop; }
+    if (spec.kind === 'baby') { top = drawBaby(w, spec, {...st, arms: stepAt(a.arms, t, false)}).headTop; } // ep2: tiny arms for the baby's hug back
     else {
       const r = drawCharacter(w, spec, {...st, armsFront: !!a.armsFront});
       top = r.headTop;
@@ -151,7 +151,9 @@ export function painter(tl) {
     if (hx < -60 || hx > W + 60 || hc < -100 || hc > H + 60) return; // only characters in frame carry a counter
     const r = (a._headR || 15) * a._s * cam.z;
     let cx = hx + (a.counterDx || 0) * cam.z, cy = hy - (a.counterGap ?? 0) * cam.z - hh - 14;
-    if (cy - hh < SAFE_TOP) { // no room above the head
+    if (a.counterSide) { // ep2: forced side (shoulder hugs: the adult's number on the left, the baby's on the right)
+      cx = a.counterSide === 'left' ? hx - r - 18 - hw : hx + r + 18 + hw; cy = Math.max(SAFE_TOP + hh, hc - r * 0.5);
+    } else if (cy - hh < SAFE_TOP) { // no room above the head
       const right = hx + r + 24 + 2 * hw < W - SAFE_X, left = hx - r - 24 - 2 * hw > SAFE_X;
       if (right || left) { cx = hx + (right ? r + 24 + hw : -(r + 24 + hw)); cy = Math.max(SAFE_TOP + hh, hc - r * 0.2); }
       else { cx = hx; cy = hc + r * 1.25 + hh; } // under the chin
@@ -173,8 +175,8 @@ export function painter(tl) {
     const rb = ['#e84a5f', '#ff8c2f', '#f5c518', '#3db37a', '#3f7fd6', '#8e5bd6'], sat = clamp(v / 100);
     rb.forEach((c, i) => { o.fillStyle = c; o.globalAlpha = 0.2 + 0.8 * sat; o.fillRect(-pw / 2 + i * 7, -ph / 2, 7, ph); });
     o.globalAlpha = 1; o.restore();
-    o.fillStyle = '#9aa3b2'; o.font = '22px R1Caption'; o.textBaseline = 'middle'; o.fillText('CORES', -pw / 2 + 52, 0);
-    const col = v < 0 ? '#ff2e4d' : v < 20 ? '#ff4d4d' : v < 50 ? '#ffd23f' : '#47f08a';
+    o.fillStyle = '#9aa3b2'; o.font = '22px R1Caption'; o.textBaseline = 'middle'; if (String(v).length < 4) o.fillText('CORES', -pw / 2 + 52, 0); // ep3: 4 dígitos (1000) ocupam o lugar do rótulo
+    const col = a.posColor && v > 0 ? a.posColor : v < 0 ? '#ff2e4d' : v < 20 ? '#ff4d4d' : v < 50 ? '#ffd23f' : '#47f08a'; // ep2: posColor = the first positive number reads as a win
     o.font = '64px R1Digits'; o.textAlign = 'right';
     if (a.glitch && t >= a.glitch[0] && t < a.glitch[1]) {
       const j = Math.sin(t * 90) * 7; o.globalAlpha = 0.75; o.fillStyle = '#33ffff'; o.fillText(String(v), pw / 2 - 18 + j, 2); o.fillStyle = '#ff33ff'; o.fillText(String(v), pw / 2 - 18 - j, 2); o.globalAlpha = 1;
@@ -219,7 +221,8 @@ export function painter(tl) {
     const find = id => actors.find(x => x.id === id);
     if (f.type === 'flow') { // rainbow color dots travel from one actor's chest to another's
       const A = find(f.from), B = find(f.to); if (!A?._xy || !B?._xy) return;
-      const pa = [A._xy[0], A._xy[1] - 55 * A._s], pb = [B._xy[0], B._xy[1] - 60 * B._s];
+      const anchor = (X, k) => tl.cast[X.char || X.id]?.kind === 'baby' ? [X._xy[0], X._xy[1] + 8 * X._s] : [X._xy[0], X._xy[1] - k * X._s]; // ep2: babies flow from their own body
+      const pa = anchor(A, 55), pb = anchor(B, 60);
       const cols = ['#ff4d6d', '#ff9f1c', '#ffd23f', '#3ddc84', '#3fa7ff', '#a66cff'];
       for (let i = 0; i < (f.n || 26); i++) {
         const t0 = f.t0 + (i / (f.n || 26)) * (f.t1 - f.t0), q = (t - t0) / 0.9; if (q < 0 || q > 1) continue;
@@ -309,7 +312,8 @@ export function painter(tl) {
     o.drawImage(world, 0, 0);
     o.filter = 'none';
     if (shot.vignette) { const g = o.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(20,10,0,${shot.vignette})`); o.fillStyle = g; o.fillRect(0, 0, W, H); }
-    if (shot.tint) { o.fillStyle = shot.tint; o.fillRect(0, 0, W, H); }
+    const tint = typeof shot.tint === 'function' ? shot.tint(t) : shot.tint; // ep2: a tint can be a function of t (night falling inside one shot)
+    if (tint) { o.fillStyle = tint; o.fillRect(0, 0, W, H); }
     if (shot.flash) { const q = (t - shot.flash) / 0.25; if (q >= 0 && q < 1) { o.fillStyle = `rgba(255,255,255,${(1 - q) * 0.85})`; o.fillRect(0, 0, W, H); } }
     const placed = [];
     const hidden = (shot.hideCounters || []).some(([a, b]) => t >= a && t < b);
