@@ -545,6 +545,7 @@ Object.assign(PROPS, {
   joinha(ctx, {skin = '#7a4a2e', sleeve = '#9b59b6'} = {}) { // braço saindo de trás de um móvel, polegar para cima: origem na base do braço
     fs(ctx, rr(-20, -150, 40, 150, 14), sleeve); fs(ctx, rr(-30, -214, 60, 70, 18), skin); fs(ctx, rr(-34, -262, 26, 62, 13), skin);
   },
+  retrato(ctx) { fs(ctx, rr(-125, -100, 250, 200, 8), '#8a5634', 6); fs(ctx, rr(-103, -78, 206, 156, 4), '#bfe3f5', 3); ctx.save(); ctx.translate(-18, 72); ctx.scale(0.78, 0.78); PROPS.cachorro(ctx, {sit: 1}); ctx.restore(); }, // o retrato do cachorro na parede da sala (ep5)
   caixa(ctx) { // a caixa com a caminha e o pote do cachorro: origem na base, no centro
     fs(ctx, rr(-66, -120, 96, 40, 18), '#5b8fd6'); fs(ctx, el(34, -92, 34, 16), '#e63946'); fs(ctx, el(34, -96, 22, 8), '#8a5634', 3);
     fs(ctx, rr(-80, -84, 160, 84, 6), '#c99a6b'); ctx.strokeStyle = dark('#c99a6b', 0.25); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, -84); ctx.lineTo(0, -40); ctx.stroke();

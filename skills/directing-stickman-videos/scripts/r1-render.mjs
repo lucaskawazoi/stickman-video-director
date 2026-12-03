@@ -354,18 +354,19 @@ export function painter(tl) {
 }
 
 // ---------- captions: accumulate up to 3 words, break on punctuation/pauses ----------
-export function captionGroups(words, keywords = {}, {max = 3, gap = 0.32, hold = Infinity, punct = false} = {}) { // hold: a legenda some N s depois da última palavra; punct: mantém «?» e «…»
+export function captionGroups(words, keywords = {}, {max = 3, gap = 0.32, hold = Infinity, punct = false, minShow = 0} = {}) { // minShow: a última palavra de um grupo fica pelo menos N s na tela antes de o grupo seguinte entrar // hold: a legenda some N s depois da última palavra; punct: mantém «?» e «…»
   const groups = []; let cur = null;
   const clean = s => { const x = s.replace(/["“”«»]/g, '').replace(/^[.,:;!?…]+/g, ''), fim = punct ? (/[?]$/.test(x.replace(/[.,:;!…]+$/g, '')) || /\?[.,:;!…]*$/.test(x) ? '?' : /…[.,:;!]*$/.test(x) ? '…' : '') : ''; return x.replace(/[.,:;!?…]+$/g, '').toUpperCase() + fim; };
   words.forEach((wd, i) => {
     if (wd.hide) { groups.push({words: [{text: '', s: wd.s, e: wd.e}], hidden: true}); cur = null; return; } // palavra dita mas mostrada de outro jeito (letra grande): encerra a legenda anterior
     const text = clean(wd.w); if (!text) return;
     const prev = words[i - 1];
-    if (!cur || wd.nova || cur.words.length >= max || (prev && (/[.,:;!?…"]$/.test(prev.w) || wd.s - prev.e > gap))) { cur = {words: []}; groups.push(cur); } // nova: a palavra abre um grupo (o «não» fica junto do verbo)
+    if (!cur || wd.nova || (!wd.cola && (cur.words.length >= max || (prev && (/[.,:;!?…"]$/.test(prev.w) || wd.s - prev.e > gap))))) { cur = {words: []}; groups.push(cur); } // nova: a palavra abre um grupo; cola: a palavra fica no grupo mesmo passando do máximo (o «não» fica junto do verbo)
     const key = text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[?…]/g, '');
     cur.words.push({text, s: wd.s, e: wd.e, color: keywords[key]});
   });
   groups.forEach((g, i) => { g.start = g.words[0].s - 0.04; g.end = Math.min(i + 1 < groups.length ? groups[i + 1].words[0].s - 0.04 : g.words.at(-1).e + 0.6, g.words.at(-1).e + hold); });
+  if (minShow) { let fim = -1; for (const g of groups) { if (g.hidden) { fim = -1; continue; } g.start = Math.max(g.start, fim); g.end = Math.max(g.end, Math.max(g.words.at(-1).s, g.start) + minShow); fim = g.end; } } // em cascata: o grupo seguinte só entra quando este sai, e também fica o mínimo
   return groups;
 }
 
