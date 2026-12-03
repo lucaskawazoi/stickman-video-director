@@ -361,7 +361,7 @@ export function captionGroups(words, keywords = {}, {max = 3, gap = 0.32, hold =
     if (wd.hide) { groups.push({words: [{text: '', s: wd.s, e: wd.e}], hidden: true}); cur = null; return; } // palavra dita mas mostrada de outro jeito (letra grande): encerra a legenda anterior
     const text = clean(wd.w); if (!text) return;
     const prev = words[i - 1];
-    if (!cur || cur.words.length >= max || (prev && (/[.,:;!?…"]$/.test(prev.w) || wd.s - prev.e > gap))) { cur = {words: []}; groups.push(cur); }
+    if (!cur || wd.nova || cur.words.length >= max || (prev && (/[.,:;!?…"]$/.test(prev.w) || wd.s - prev.e > gap))) { cur = {words: []}; groups.push(cur); } // nova: a palavra abre um grupo (o «não» fica junto do verbo)
     const key = text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[?…]/g, '');
     cur.words.push({text, s: wd.s, e: wd.e, color: keywords[key]});
   });

@@ -450,7 +450,7 @@ Object.assign(PROPS, {
 // ===== «Nesse mundo» #5 (o sino e o Paçoca): cachorro caramelo, sino e torre, e as coisas pequenas que o sino não avisa =====
 Object.assign(PROPS, {
   // origem nos pés, olhando para a direita (dir: -1 espelha). bark 0..1 abre a boca e ergue a cabeça; wag −1..1 balança o rabo; sit senta
-  cachorro(ctx, {bark = 0, wag = 0, sit = 0, dir = 1, c = '#d9963a', ear = '#a8672a'} = {}) {
+  cachorro(ctx, {bark = 0, wag = 0, sit = 0, dir = 1, riscos = 1, c = '#d9963a', ear = '#a8672a'} = {}) {
     ctx.save(); ctx.scale(dir, 1);
     const hy = -124 - bark * 12 - (sit ? 10 : 0), hx = sit ? 34 : 60;
     ctx.save(); ctx.translate(sit ? -58 : -64, sit ? -34 : -84); ctx.rotate(-0.95 + wag * 0.55); fs(ctx, rr(-8, -60, 16, 64, 8), c); ctx.restore(); // rabo
@@ -469,7 +469,7 @@ Object.assign(PROPS, {
     if (bark > 0.05) fs(ctx, rr(20, 14, 40, 12 + bark * 16, 7), '#7a2f2f');         // boca aberta
     fs(ctx, rr(16, -8, 50, 26, 12), light(c, 0.3));                                // focinho
     fs(ctx, el(64, -2, 9, 8), '#2a211e', 0);                                       // nariz
-    if (bark > 0.5) { ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; for (const [dx, dy] of [[1, -0.7], [1.15, 0], [1, 0.7]]) { ctx.beginPath(); ctx.moveTo(84 + dx * 12, 6 + dy * 26); ctx.lineTo(84 + dx * 44, 6 + dy * 52); ctx.stroke(); } } // risquinhos do latido
+    if (bark > 0.5 && riscos) { ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; for (const [dx, dy] of [[1, -0.7], [1.15, 0], [1, 0.7]]) { ctx.beginPath(); ctx.moveTo(84 + dx * 12, 6 + dy * 26); ctx.lineTo(84 + dx * 44, 6 + dy * 52); ctx.stroke(); } } // risquinhos do latido
     fs(ctx, el(8, -12, 5.5, 6.5), '#2a211e', 0); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(10, -14, 2, 0, 7); ctx.fill(); // olho
     ctx.restore(); ctx.restore();
   },
@@ -500,15 +500,16 @@ Object.assign(PROPS, {
       for (const x of [-54, 50]) { const d = rr(x - 9, -62, 18, 30 + k * 90, 9); ctx.fill(d); ctx.stroke(d); } }
     fs(ctx, rr(-46, -62, 92, 62, 10), '#c94f4f'); fs(ctx, rr(44, -48, 46, 14, 7), '#3b3f4a', 4);
   },
-  tapete(ctx, {bump = 0, w = 300} = {}) {
-    fs(ctx, rr(-w / 2, -14, w, 22, 10), '#7b4bb8');
-    if (bump) { const p = new Path2D(); p.moveTo(-50, -12); p.quadraticCurveTo(-10, -12 - 46 * bump, 40, -12); p.closePath(); fs(ctx, p, '#7b4bb8'); }
-    ctx.strokeStyle = light('#7b4bb8', 0.35); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-w / 2 + 20, -3); ctx.lineTo(w / 2 - 20, -3); ctx.stroke();
+  // tapete visto de lado, com franja; dobras: lados em que ele está embolado (1 = ponta direita, -1 = ponta esquerda)
+  tapete(ctx, {bump = 0, w = 300, dobras = null} = {}) {
+    const c = '#7b4bb8', ds = dobras || (bump ? [1] : []);
+    fs(ctx, rr(-w / 2, -30, w, 44, 18), c); fs(ctx, rr(-w / 2 + 16, -22, w - 32, 26, 10), light(c, 0.3), 4);
+    for (const d of ds) { const x = d * (w / 2 - 46), p = new Path2D(); p.moveTo(x - 58, -28); p.quadraticCurveTo(x, -28 - 104, x + 44, -28); p.closePath(); fs(ctx, p, c); }
   },
   peruca(ctx) { const p = new Path2D(); p.moveTo(-58, 18); p.bezierCurveTo(-76, -40, -30, -64, 0, -52); p.bezierCurveTo(34, -66, 78, -38, 58, 18); p.bezierCurveTo(40, 4, 20, 22, 0, 8); p.bezierCurveTo(-20, 22, -40, 4, -58, 18); p.closePath(); fs(ctx, p, '#5a3a22'); },
   guardachuva(ctx, {c = '#e63946'} = {}) { const p = new Path2D(); p.moveTo(-90, 0); p.quadraticCurveTo(0, -120, 90, 0); p.quadraticCurveTo(60, -22, 30, 0); p.quadraticCurveTo(0, -22, -30, 0); p.quadraticCurveTo(-60, -22, -90, 0); p.closePath(); fs(ctx, p, c); fs(ctx, rr(-4, -6, 8, 150, 4), '#3b3f4a', 3); },
   corda(ctx, {sx = 100, sy = 0, c = '#c0392b'} = {}) { ctx.strokeStyle = c; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sx / 2, Math.max(0, sy) + 40, sx, sy); ctx.stroke(); },
-  chuva(ctx, {t = 0, w = 420, h = 520} = {}) { ctx.strokeStyle = '#6fb1e6'; ctx.lineWidth = 6; ctx.lineCap = 'round'; for (let i = 0; i < 16; i++) { const x = -w / 2 + (i * 53) % w, y = ((t * 900 + i * 97) % h); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 10, y + 34); ctx.stroke(); } },
+  chuva(ctx, {t = 0, w = 420, h = 520} = {}) { ctx.strokeStyle = '#2f7fd6'; ctx.lineWidth = 9; ctx.lineCap = 'round'; for (let i = 0; i < 30; i++) { const x = -w / 2 + (i * 53) % w, y = ((t * 1100 + i * 97) % h); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 14, y + 46); ctx.stroke(); } },
 });
 
 // ep5 («o sino»): a cozinha, o churrasco, o portão
