@@ -141,7 +141,7 @@ export function painter(tl) {
       walk, bob: walk != null ? -Math.abs(Math.sin(walk)) * 1.4 : a.hop ? -Math.abs(Math.sin(t * a.hop)) * 3 : Math.sin(t * 2.4 + hash(a.id) * 9) * 0.35,
     };
     const alpha = keyAt(a.keys, t, 'alpha', a.alpha ?? 1); if (alpha <= 0.001) { a._xy = null; return; }
-    w.save(); w.globalAlpha = alpha; w.translate(x, y); w.scale(s * (a.flip ? -1 : 1), s);
+    w.save(); w.globalAlpha = alpha; w.translate(x, y); w.rotate(keyAt(a.keys, t, 'r', a.r || 0)); w.scale(s * (a.flip ? -1 : 1), s); // r: o boneco gira em torno dos pés (tombo, mergulho); ponytail: os braços da frente (armsFront) não giram junto
     if (sat < 0.995) w.filter = `saturate(${sat.toFixed(3)}) brightness(${(0.9 + 0.1 * sat).toFixed(3)})`;
     let top;
     if (spec.kind === 'baby') { top = drawBaby(w, spec, {...st, arms: stepAt(a.arms, t, false)}).headTop; } // ep2: tiny arms for the baby's hug back
@@ -303,7 +303,7 @@ export function painter(tl) {
         const m = o.measureText(text), bw = m.width + (ti.size || 92) * 0.7, bh = (ti.size || 92) * 1.34;
         o.fillStyle = ti.box; o.strokeStyle = '#141414'; o.lineWidth = 12; o.beginPath(); o.roundRect(-bw / 2, -bh * 0.74, bw, bh, 22); o.fill(); o.stroke();
       }
-      o.lineWidth = ti.stroke ?? 14; o.strokeStyle = '#141414'; if (o.lineWidth) o.strokeText(text, 0, 0); o.fillStyle = ti.color || '#ffd23f'; o.fillText(text, 0, 0);
+      o.lineWidth = ti.stroke ?? 14; o.strokeStyle = '#141414'; if (o.lineWidth) o.strokeText(text, 0, 0); o.fillStyle = (typeof ti.color === 'function' ? ti.color(t) : ti.color) || '#ffd23f'; o.fillText(text, 0, 0);
       o.restore();
     }
   }

@@ -416,6 +416,7 @@ Object.assign(PROPS, {
     fs(ctx, el(0, 0, 150, 26), '#f4efe6'); fs(ctx, rr(-110, -120, 220, 116, 14), '#f7c9d4');
     const ic = new Path2D(); ic.moveTo(-110, -108); ic.lineTo(110, -108); ic.lineTo(110, -78); for (let x = 110; x > -110; x -= 44) ic.quadraticCurveTo(x - 11, -40, x - 22, -74), ic.quadraticCurveTo(x - 33, -90, x - 44, -78); ic.closePath(); fs(ctx, ic, '#ffffff', 4);
     for (const x of [-70, 0, 70]) fs(ctx, el(x, -128, 14, 12), '#e84a5f', 3);
+    if (n === null) return; // bolo sem vela (ep5)
     fs(ctx, rr(-34, -240, 68, 112, 10), '#3f7fd6', 5); txt(ctx, String(n), 0, -182, 86, '#ffffff');
     const fl = new Path2D(); fl.moveTo(0, -300); fl.quadraticCurveTo(22, -268, 0, -246); fl.quadraticCurveTo(-22, -268, 0, -300); fs(ctx, fl, '#ffb02e', 4);
   },
@@ -444,4 +445,124 @@ Object.assign(PROPS, {
   },
   panela(ctx, a = {}) { fs(ctx, rr(-46, -40, 92, 50, 10), '#9aa3b2'); fs(ctx, rr(-56, -52, 112, 16, 6), '#c9ced6', 4); fs(ctx, el(0, -58, 12, 8), '#3b3f4a', 3); if (a.steam === false) return; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.lineCap = 'round'; for (const x of [-18, 6]) { ctx.beginPath(); ctx.moveTo(x, -76); ctx.quadraticCurveTo(x + 14, -96, x, -112); ctx.stroke(); } },
   paes(ctx) { for (const [x, y] of [[-40, 0], [30, 4], [-4, -22]]) { fs(ctx, el(x, y, 44, 18, -0.12), '#e0a35c', 4); ctx.strokeStyle = dark('#e0a35c', 0.3); ctx.lineWidth = 3; for (const d of [-16, 0, 16]) { ctx.beginPath(); ctx.moveTo(x + d - 4, y - 8); ctx.lineTo(x + d + 4, y + 6); ctx.stroke(); } } },
+});
+
+// ===== «Nesse mundo» #5 (o sino e o Paçoca): cachorro caramelo, sino e torre, e as coisas pequenas que o sino não avisa =====
+Object.assign(PROPS, {
+  // origem nos pés, olhando para a direita (dir: -1 espelha). bark 0..1 abre a boca e ergue a cabeça; wag −1..1 balança o rabo; sit senta
+  cachorro(ctx, {bark = 0, wag = 0, sit = 0, dir = 1, c = '#d9963a', ear = '#a8672a'} = {}) {
+    ctx.save(); ctx.scale(dir, 1);
+    const hy = -124 - bark * 12 - (sit ? 10 : 0), hx = sit ? 34 : 60;
+    ctx.save(); ctx.translate(sit ? -58 : -64, sit ? -34 : -84); ctx.rotate(-0.95 + wag * 0.55); fs(ctx, rr(-8, -60, 16, 64, 8), c); ctx.restore(); // rabo
+    if (sit) {
+      fs(ctx, el(-36, -26, 40, 28), c);                                            // quadril
+      ctx.save(); ctx.translate(-4, -64); ctx.rotate(-0.55); fs(ctx, rr(-34, -52, 68, 104, 30), c); ctx.restore(); // tronco em pé
+      fs(ctx, rr(20, -62, 18, 62, 8), c); fs(ctx, rr(-16, -18, 46, 18, 9), dark(c, 0.1)); // pata da frente, pé de trás
+    } else {
+      for (const x of [-30, 24]) fs(ctx, rr(x - 9, -54, 18, 54, 8), dark(c, 0.12));   // patas de trás do par
+      fs(ctx, rr(-68, -106, 136, 64, 30), c);                                      // tronco
+      for (const x of [-54, 46]) fs(ctx, rr(x - 9, -54, 18, 54, 8), c);
+    }
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(-bark * 0.32);
+    fs(ctx, el(0, 0, 42, 38), c);                                                  // cabeça
+    ctx.save(); ctx.translate(-14, -30); ctx.rotate(0.35 - bark * 0.5); fs(ctx, rr(-13, 0, 26, 50, 13), ear); ctx.restore(); // orelha caída, por cima
+    if (bark > 0.05) fs(ctx, rr(20, 14, 40, 12 + bark * 16, 7), '#7a2f2f');         // boca aberta
+    fs(ctx, rr(16, -8, 50, 26, 12), light(c, 0.3));                                // focinho
+    fs(ctx, el(64, -2, 9, 8), '#2a211e', 0);                                       // nariz
+    if (bark > 0.5) { ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; for (const [dx, dy] of [[1, -0.7], [1.15, 0], [1, 0.7]]) { ctx.beginPath(); ctx.moveTo(84 + dx * 12, 6 + dy * 26); ctx.lineTo(84 + dx * 44, 6 + dy * 52); ctx.stroke(); } } // risquinhos do latido
+    fs(ctx, el(8, -12, 5.5, 6.5), '#2a211e', 0); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(10, -14, 2, 0, 7); ctx.fill(); // olho
+    ctx.restore(); ctx.restore();
+  },
+  // torre do sino: origem na base
+  torre(ctx, {h = 760} = {}) {
+    fs(ctx, rr(-120, -h, 240, h, 8), '#d8ccb6');
+    ctx.strokeStyle = dark('#d8ccb6', 0.14); ctx.lineWidth = 4; for (let y = -h + 300; y < -20; y += 70) { ctx.beginPath(); ctx.moveTo(-120, y); ctx.lineTo(120, y); ctx.stroke(); }
+    fs(ctx, rr(-84, -h + 40, 168, 210, 84), '#33415a');                             // o vão do sino
+    const r = new Path2D(); r.moveTo(-150, -h); r.lineTo(0, -h - 170); r.lineTo(150, -h); r.closePath(); fs(ctx, r, '#b5533c');
+    fs(ctx, rr(-60, -150, 120, 150, 60), '#6b4a34');                                // porta
+  },
+  // sino: origem no eixo; swing em radianos
+  sino(ctx, {swing = 0} = {}) {
+    ctx.save(); ctx.rotate(swing);
+    fs(ctx, rr(-10, -8, 20, 26, 6), '#8a6a2a');
+    const b = new Path2D(); b.moveTo(-34, 16); b.quadraticCurveTo(-40, 96, -70, 122); b.lineTo(70, 122); b.quadraticCurveTo(40, 96, 34, 16); b.closePath(); fs(ctx, b, '#f2c230');
+    fs(ctx, rr(-74, 116, 148, 16, 8), '#e0ad1c');
+    ctx.restore();
+    ctx.save(); ctx.rotate(-swing * 0.9); fs(ctx, el(0, 138, 13, 13), '#8a6a2a'); ctx.restore(); // o badalo vai para o outro lado
+  },
+  prato(ctx, {quebrado = 0} = {}) {
+    if (!quebrado) { fs(ctx, el(0, 0, 54, 16), '#ffffff'); fs(ctx, el(0, -2, 34, 9), '#e8edf3', 3); return; }
+    for (const [x, r, w] of [[-52, -0.3, 44], [0, 0.15, 38], [50, 0.5, 46]]) { ctx.save(); ctx.translate(x, 0); ctx.rotate(r); const p = new Path2D(); p.moveTo(-w / 2, 6); p.lineTo(-w / 4, -14); p.lineTo(w / 3, -10); p.lineTo(w / 2, 8); p.closePath(); fs(ctx, p, '#ffffff', 4); ctx.restore(); }
+  },
+  // leiteira: k 0..1 = o leite subindo e derramando
+  leiteira(ctx, {k = 0} = {}) {
+    if (k > 0.02) { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; const s = new Path2D(); s.ellipse(0, -64, 50 + k * 16, 16 + k * 22, 0, 0, 7); ctx.fill(s); ctx.stroke(s);
+      for (const x of [-54, 50]) { const d = rr(x - 9, -62, 18, 30 + k * 90, 9); ctx.fill(d); ctx.stroke(d); } }
+    fs(ctx, rr(-46, -62, 92, 62, 10), '#c94f4f'); fs(ctx, rr(44, -48, 46, 14, 7), '#3b3f4a', 4);
+  },
+  tapete(ctx, {bump = 0, w = 300} = {}) {
+    fs(ctx, rr(-w / 2, -14, w, 22, 10), '#7b4bb8');
+    if (bump) { const p = new Path2D(); p.moveTo(-50, -12); p.quadraticCurveTo(-10, -12 - 46 * bump, 40, -12); p.closePath(); fs(ctx, p, '#7b4bb8'); }
+    ctx.strokeStyle = light('#7b4bb8', 0.35); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-w / 2 + 20, -3); ctx.lineTo(w / 2 - 20, -3); ctx.stroke();
+  },
+  peruca(ctx) { const p = new Path2D(); p.moveTo(-58, 18); p.bezierCurveTo(-76, -40, -30, -64, 0, -52); p.bezierCurveTo(34, -66, 78, -38, 58, 18); p.bezierCurveTo(40, 4, 20, 22, 0, 8); p.bezierCurveTo(-20, 22, -40, 4, -58, 18); p.closePath(); fs(ctx, p, '#5a3a22'); },
+  guardachuva(ctx, {c = '#e63946'} = {}) { const p = new Path2D(); p.moveTo(-90, 0); p.quadraticCurveTo(0, -120, 90, 0); p.quadraticCurveTo(60, -22, 30, 0); p.quadraticCurveTo(0, -22, -30, 0); p.quadraticCurveTo(-60, -22, -90, 0); p.closePath(); fs(ctx, p, c); fs(ctx, rr(-4, -6, 8, 150, 4), '#3b3f4a', 3); },
+  corda(ctx, {sx = 100, sy = 0, c = '#c0392b'} = {}) { ctx.strokeStyle = c; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sx / 2, Math.max(0, sy) + 40, sx, sy); ctx.stroke(); },
+  chuva(ctx, {t = 0, w = 420, h = 520} = {}) { ctx.strokeStyle = '#6fb1e6'; ctx.lineWidth = 6; ctx.lineCap = 'round'; for (let i = 0; i < 16; i++) { const x = -w / 2 + (i * 53) % w, y = ((t * 900 + i * 97) % h); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 10, y + 34); ctx.stroke(); } },
+});
+
+// ep5 («o sino»): a cozinha, o churrasco, o portão
+Object.assign(PROPS, {
+  churrasqueira(ctx, {fogo = 1} = {}) { // origem nos pés
+    for (const x of [-60, 60]) fs(ctx, rr(x - 7, -150, 14, 150, 4), '#3b3f4a', 3);
+    fs(ctx, rr(-112, -232, 224, 92, 22), '#2f3340'); fs(ctx, rr(-122, -244, 244, 18, 8), '#9aa3b2', 4);
+    for (const x of [-64, 0, 64]) fs(ctx, rr(x - 26, -268, 52, 22, 11), '#b5533c', 4);
+    if (fogo) { ctx.strokeStyle = '#c9ccd4'; ctx.lineWidth = 7; ctx.lineCap = 'round'; for (const x of [-40, 30]) { ctx.beginPath(); ctx.moveTo(x, -290); ctx.quadraticCurveTo(x + 26, -330, x, -370); ctx.quadraticCurveTo(x - 22, -400, x + 6, -430); ctx.stroke(); } }
+  },
+  ilha(ctx, {w = 520, h = 330, c = '#e8925a'} = {}) { // bancada fechada da cozinha: origem no chão, no centro
+    fs(ctx, rr(-w / 2, -h, w, h, 10), c); fs(ctx, rr(-w / 2 + 24, -h + 50, w / 2 - 36, h - 76, 6), light(c, 0.18), 4); fs(ctx, rr(12, -h + 50, w / 2 - 36, h - 76, 6), light(c, 0.18), 4);
+    fs(ctx, rr(-w / 2 - 16, -h - 26, w + 32, 40, 8), '#f4efe6');
+  },
+  fogao(ctx) { // origem no chão
+    fs(ctx, rr(-120, -330, 240, 330, 10), '#f4efe6'); fs(ctx, rr(-92, -212, 184, 172, 8), '#3b3f4a'); fs(ctx, rr(-70, -238, 140, 12, 6), '#9aa3b2', 3);
+    for (const x of [-72, -24, 24, 72]) fs(ctx, el(x, -288, 12, 12), '#3b3f4a', 3);
+    fs(ctx, rr(-126, -346, 252, 20, 6), '#2f3340');
+  },
+  prateleira(ctx, {w = 340} = {}) { fs(ctx, rr(-w / 2, 0, w, 20, 6), '#8a5634'); for (const x of [-w / 2 + 44, w / 2 - 44]) fs(ctx, rr(x - 6, 20, 12, 40, 4), '#6b4a34', 3); },
+  pratoEmPe(ctx) { fs(ctx, el(0, -44, 42, 44), '#ffffff'); fs(ctx, el(0, -44, 27, 29), '#e8edf3', 3); }, // prato de pé na prateleira: origem na base
+  geladeira(ctx) { fs(ctx, rr(-135, -640, 270, 640, 18), '#dfe7ee'); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-135, -420); ctx.lineTo(135, -420); ctx.stroke(); fs(ctx, rr(86, -530, 14, 80, 6), '#9aa3b2', 3); fs(ctx, rr(86, -390, 14, 110, 6), '#9aa3b2', 3); },
+  portao(ctx, {open = 0} = {}) { // origem no chão, no centro do vão; open 0..1 encolhe a folha (aberta para o fundo)
+    for (const x of [-170, 170]) { fs(ctx, rr(x - 26, -390, 52, 390, 6), '#b08a5e'); fs(ctx, rr(x - 34, -410, 68, 30, 8), '#cfa97c', 4); }
+    const w = 290 * (1 - open * 0.8); fs(ctx, rr(-145, -330, w, 320, 8), '#f4efe6');
+    ctx.strokeStyle = INK; ctx.lineWidth = 4; for (let x = -145 + w / 5; x < -145 + w - 4; x += w / 5) { ctx.beginPath(); ctx.moveTo(x, -330); ctx.lineTo(x, -10); ctx.stroke(); }
+    if (!open) fs(ctx, el(118, -170, 11, 11), '#f2c230', 3);
+  },
+  tigela(ctx, {mix = 0} = {}) { // origem na base; mix = fase do batedor
+    ctx.save(); ctx.translate(Math.sin(mix) * 14, -56); ctx.rotate(0.35 + Math.cos(mix) * 0.12); fs(ctx, rr(-5, -86, 10, 96, 5), '#9aa3b2', 3); ctx.restore();
+    const b = new Path2D(); b.moveTo(-64, -58); b.quadraticCurveTo(-58, 0, -30, 0); b.lineTo(30, 0); b.quadraticCurveTo(58, 0, 64, -58); b.closePath(); fs(ctx, b, '#6fb1e6');
+  },
+  joinha(ctx, {skin = '#7a4a2e', sleeve = '#9b59b6'} = {}) { // braço saindo de trás de um móvel, polegar para cima: origem na base do braço
+    fs(ctx, rr(-20, -150, 40, 150, 14), sleeve); fs(ctx, rr(-30, -214, 60, 70, 18), skin); fs(ctx, rr(-34, -262, 26, 62, 13), skin);
+  },
+  caixa(ctx) { // a caixa com a caminha e o pote do cachorro: origem na base, no centro
+    fs(ctx, rr(-66, -120, 96, 40, 18), '#5b8fd6'); fs(ctx, el(34, -92, 34, 16), '#e63946'); fs(ctx, el(34, -96, 22, 8), '#8a5634', 3);
+    fs(ctx, rr(-80, -84, 160, 84, 6), '#c99a6b'); ctx.strokeStyle = dark('#c99a6b', 0.25); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, -84); ctx.lineTo(0, -40); ctx.stroke();
+  },
+  // o cachorro de frente, sentado, olhando para quem assiste: origem nos pés
+  cachorroFrente(ctx, {bark = 0, wag = 0, tilt = 0, c = '#d9963a', ear = '#a8672a'} = {}) { // tilt: a cabeça inclina (radianos)
+    ctx.save(); ctx.translate(48, -40); ctx.rotate(0.9 + wag * 0.5); fs(ctx, rr(-8, -64, 16, 68, 8), c); ctx.restore();   // rabo
+    fs(ctx, el(0, -74, 64, 76), c);                                                                                    // corpo
+    fs(ctx, rr(-44, -138, 88, 18, 9), '#e63946');                                                                      // coleira
+    for (const x of [-26, 26]) { fs(ctx, rr(x - 12, -78, 24, 78, 10), light(c, 0.12)); fs(ctx, el(x, -6, 18, 10), light(c, 0.3)); }
+    ctx.save(); ctx.translate(0, -176 - bark * 10); ctx.translate(0, 50); ctx.rotate(tilt); ctx.translate(0, -50);
+    fs(ctx, el(0, 0, 62, 54), c);
+    for (const sg of [-1, 1]) { ctx.save(); ctx.translate(sg * 54, -40); ctx.rotate(-sg * (0.22 + bark * 0.45)); fs(ctx, rr(-16, 0, 32, 84, 16), ear); ctx.restore(); } // orelhas caídas, por cima
+    if (bark > 0.05) fs(ctx, el(0, 38, 20, 8 + bark * 16), '#7a2f2f');
+    fs(ctx, el(0, 18, 32, 24), light(c, 0.3)); fs(ctx, el(0, 6, 11, 9), '#2a211e', 0);
+    for (const sg of [-1, 1]) { fs(ctx, el(sg * 24, -14, 7, 8.5), '#2a211e', 0); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sg * 24 + 2, -17, 2.4, 0, 7); ctx.fill(); }
+    if (bark > 0.5) { ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; for (const sg of [-1, 1]) for (const dy of [-0.5, 0.1, 0.7]) { ctx.beginPath(); ctx.moveTo(sg * 78, 20 + dy * 30); ctx.lineTo(sg * 112, 20 + dy * 58); ctx.stroke(); } }
+    ctx.restore();
+  },
+  veu(ctx) { const p = new Path2D(); p.moveTo(0, 0); p.bezierCurveTo(60, 10, 110, 60, 150, 150); p.bezierCurveTo(90, 130, 40, 150, -10, 130); p.closePath(); ctx.globalAlpha *= 0.85; fs(ctx, p, '#ffffff', 4); },
+  linhasVento(ctx, {t = 0} = {}) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 9; ctx.lineCap = 'round'; for (let i = 0; i < 5; i++) { const x = ((t * 1500 + i * 331) % 1500) - 300, y = i * 150; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 90, y - 26, x + 190, y); ctx.stroke(); } },
 });
