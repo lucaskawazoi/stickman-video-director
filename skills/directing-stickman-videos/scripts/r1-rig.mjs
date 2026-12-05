@@ -67,6 +67,7 @@ export const EXPR = {
   yawn: {brow: 16, browY: -3, mouth: 'yawn', curve: 1, lid: 0, closed: 'sleep'},
   fakeyawn: {brow: -10, browY: -3, mouth: 'yawn', curve: 1, lid: 0, wink: true},
   hold: {brow: 22, browY: 0, mouth: 'flat', curve: 0, lid: 0.3, tears: true, puff: true},
+  protest: {brow: 20, browY: -1, mouth: 'wail', curve: 0.5, lid: 0.05, talkMouth: 'wail'}, // ep6: quem se defende falando: boca aberta virada para baixo, não o sorriso da fala comum
 };
 
 // ---------- drawing primitives ----------
@@ -349,7 +350,7 @@ function drawHead(ctx, spec, R, st) {
 function drawMouth(ctx, R, ex, talk, spec) {
   const y = R * 0.52;
   let kind = ex.mouth, open = 0;
-  if (talk > 0.05 && kind !== 'yawn') { open = talk; kind = 'open'; }
+  if (talk > 0.05 && kind !== 'yawn') { open = talk; kind = ex.talkMouth || 'open'; }
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   if (kind === 'yawn') { // ep6: boca enorme e alta, dentes em cima, língua embaixo; quem fala bocejando mexe só a altura
     const w = R * 0.3, h = R * (0.3 + 0.04 * talk), cy = y + R * 0.13, m = new P2D(); m.ellipse(0, cy, w, h, 0, 0, Math.PI * 2);
