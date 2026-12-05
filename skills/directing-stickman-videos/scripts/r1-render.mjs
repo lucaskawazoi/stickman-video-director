@@ -138,7 +138,7 @@ export function painter(tl) {
     const st = {
       pose: poseAt(a, t), expr: stepAt(a.expr, t, a.exprDefault || 'neutral'), talk: talkAt(a, t), blink: blinkAt(a, t),
       gaze: stepAt(a.gaze, t, [0, 0]), tilt: stepAt(a.tilt, t, 0) + Math.sin(t * 1.1 + hash(a.id) * 9) * 1.2 + (a.sway ? Math.sin(t * a.sway[0]) * a.sway[1] : 0),
-      walk, bob: walk != null ? -Math.abs(Math.sin(walk)) * 1.4 : a.hop ? -Math.abs(Math.sin(t * a.hop)) * 3 : Math.sin(t * 2.4 + hash(a.id) * 9) * 0.35,
+      walk, bob: walk != null ? -Math.abs(Math.sin(walk)) * 1.4 : a.tremor ? Math.sin(t * 38) * a.tremor : a.hop ? -Math.abs(Math.sin(t * a.hop)) * 3 : Math.sin(t * 2.4 + hash(a.id) * 9) * 0.35,
     };
     const alpha = keyAt(a.keys, t, 'alpha', a.alpha ?? 1); if (alpha <= 0.001) { a._xy = null; return; }
     w.save(); w.globalAlpha = alpha; w.translate(x, y); w.rotate(keyAt(a.keys, t, 'r', a.r || 0)); w.scale(s * (a.flip ? -1 : 1), s); // r: o boneco gira em torno dos pés (tombo, mergulho); ponytail: os braços da frente (armsFront) não giram junto
@@ -232,7 +232,7 @@ export function painter(tl) {
     o.save(); o.translate(mx, my); o.scale(k, k); o.translate(-mx, -my);
     const p = new Path2D();
     if (b.burst) { // ep6: pensamento vazado — balão de pontas, que treme; a frase em letra grande é a legenda
-      o.translate(Math.sin(t * 47) * 3, Math.cos(t * 53) * 3);
+      { const q = Math.exp(-(t - b.t0) * 5) * 5; o.translate(Math.sin(t * 47) * q, Math.cos(t * 53) * q); } // treme ao estourar e assenta (parado, o balão se lê; tremendo o tempo todo, cansa)
       const x0 = bx - 8, y0 = by - 8, x1 = bx + bw + 8, y1 = by + bh + 8, st = 40, pts = [];
       for (let x = x0; x < x1; x += st) pts.push([x, y0, 0, -1]);
       for (let y = y0; y < y1; y += st) pts.push([x1, y, 1, 0]);
