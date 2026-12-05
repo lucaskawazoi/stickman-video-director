@@ -568,3 +568,94 @@ Object.assign(PROPS, {
   veu(ctx) { const p = new Path2D(); p.moveTo(0, 0); p.bezierCurveTo(60, 10, 110, 60, 150, 150); p.bezierCurveTo(90, 130, 40, 150, -10, 130); p.closePath(); ctx.globalAlpha *= 0.85; fs(ctx, p, '#ffffff', 4); },
   linhasVento(ctx, {t = 0} = {}) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 9; ctx.lineCap = 'round'; for (let i = 0; i < 5; i++) { const x = ((t * 1500 + i * 331) % 1500) - 300, y = i * 150; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 90, y - 26, x + 190, y); ctx.stroke(); } },
 });
+
+// ===== «Nesse mundo» #6 (o bocejo): festa e cerimônia de casamento no jardim, a padaria às três da manhã =====
+function jardim(ctx, {luzes = true} = {}) {
+  const g = ctx.createLinearGradient(0, 0, 0, 1200); g.addColorStop(0, '#9fd3f0'); g.addColorStop(1, '#e4f4fa'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+  cloud(ctx, 640, 250, 1.0); cloud(ctx, 40, 420, 0.8);
+  const hill = new Path2D(); hill.moveTo(0, 1090); hill.quadraticCurveTo(280, 960, 600, 1060); hill.quadraticCurveTo(860, 980, 1080, 1050); hill.lineTo(1080, 1920); hill.lineTo(0, 1920); hill.closePath(); fs(ctx, hill, '#a7d98a');
+  tree(ctx, 110, 1140, 1.25); tree(ctx, 985, 1120, 1.1);
+  ground(ctx, 1250, '#8fcf6b', 1, false);
+  ctx.fillStyle = '#7fc25c'; for (const [x, y] of [[90, 1420], [300, 1560], [820, 1480], [960, 1700], [520, 1790], [180, 1760], [700, 1340]]) { ctx.beginPath(); ctx.moveTo(x - 16, y); ctx.lineTo(x - 6, y - 22); ctx.lineTo(x, y); ctx.lineTo(x + 8, y - 26); ctx.lineTo(x + 16, y); ctx.fill(); }
+  if (luzes) { // varal de bandeirinhas brancas e rosa
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-20, 640); ctx.quadraticCurveTo(540, 760, 1100, 640); ctx.stroke();
+    for (let i = 1; i < 14; i++) { const t = i / 14, px = -20 + 1120 * t, py = (1 - t) * (1 - t) * 640 + 2 * (1 - t) * t * 760 + t * t * 640; const p = new Path2D(); p.moveTo(px - 16, py); p.lineTo(px + 16, py); p.lineTo(px, py + 36); p.closePath(); fs(ctx, p, i % 2 ? '#ffffff' : '#f7a8b8', 3); }
+  }
+}
+Object.assign(SETS, {
+  festa() { return ctx => { jardim(ctx); }; },
+  cerimonia() {
+    return ctx => {
+      jardim(ctx, {luzes: false});
+      const pass = new Path2D(); pass.moveTo(440, 1250); pass.lineTo(640, 1250); pass.lineTo(820, 1920); pass.lineTo(260, 1920); pass.closePath(); fs(ctx, pass, '#fbeef0', 4); // passadeira até o arco
+      const arco = () => { ctx.beginPath(); ctx.moveTo(290, 1260); ctx.lineTo(290, 860); ctx.arc(540, 860, 250, Math.PI, 0); ctx.lineTo(790, 1260); ctx.stroke(); };
+      ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 38; arco(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 28; arco();
+      const cols = ['#f7a8b8', '#ffffff', '#ffd23f', '#f2708a', '#8fcf6b'];
+      for (let i = 0; i <= 16; i++) { const a = Math.PI + (i / 16) * Math.PI; fs(ctx, el(540 + Math.cos(a) * 250, 860 + Math.sin(a) * 250, 30, 30), cols[i % 5], 4); }
+      for (const [x, y, c] of [[290, 960, 0], [290, 1080, 3], [790, 960, 2], [790, 1080, 0], [290, 1200, 4], [790, 1200, 3]]) fs(ctx, el(x, y, 28, 28), cols[c], 4);
+    };
+  },
+  padaria() { // por dentro, às três da manhã: forno aceso, prateleira de pães, janela com a noite
+    return ctx => {
+      ctx.fillStyle = '#f6e3bd'; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = '#efd6a4'; for (let x = 0; x < 1080; x += 140) ctx.fillRect(x, 0, 70, 1380);
+      fs(ctx, rr(640, 470, 360, 380, 14), '#f4efe6', 8); fs(ctx, rr(664, 494, 312, 332, 6), '#1d2547', 4); ctx.fillStyle = '#fff6c9'; ctx.fill(el(900, 580, 40, 40)); ctx.fillStyle = '#ffffff'; for (const [x, y] of [[710, 560], [790, 700], [740, 770], [930, 760]]) ctx.fill(el(x, y, 4, 4));
+      ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(820, 494); ctx.lineTo(820, 826); ctx.stroke();
+      fs(ctx, rr(70, 560, 440, 22, 6), '#8a5634'); fs(ctx, rr(70, 760, 440, 22, 6), '#8a5634');
+      for (const [x, y] of [[150, 536], [290, 534], [420, 538], [200, 736], [360, 734]]) { fs(ctx, el(x, y, 58, 24, -0.1), '#e0a35c', 4); ctx.strokeStyle = dark('#e0a35c', 0.3); ctx.lineWidth = 3; for (const d of [-20, 0, 20]) { ctx.beginPath(); ctx.moveTo(x + d - 5, y - 10); ctx.lineTo(x + d + 5, y + 8); ctx.stroke(); } }
+      fs(ctx, rr(60, 930, 380, 450, 18), '#7d7468'); fs(ctx, rr(100, 990, 300, 230, 60), '#2b2b2b', 6);
+      const g = ctx.createRadialGradient(250, 1160, 10, 250, 1130, 150); g.addColorStop(0, '#ffd23f'); g.addColorStop(1, '#e8502a'); ctx.fillStyle = g; ctx.fill(rr(118, 1008, 264, 194, 48));
+      fs(ctx, rr(150, 1270, 200, 26, 10), '#3b3f4a', 4);
+      woodFloor(ctx, 1380, '#c99866');
+      const lz = ctx.createRadialGradient(250, 1150, 40, 250, 1300, 700); lz.addColorStop(0, 'rgba(255,190,90,.30)'); lz.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = lz; ctx.fillRect(0, 600, 1080, 1320);
+    };
+  },
+});
+Object.assign(PROPS, {
+  // bolo de casamento de três andares: origem na base, no centro; marca n = 1..3 acende um andar (contagem «três andares!»)
+  boloNoiva(ctx, {marca = 0} = {}) {
+    fs(ctx, el(0, 0, 170, 24), '#f4efe6');
+    [[280, 110, 0], [200, 96, -110], [124, 84, -206]].forEach(([w, h, y], k) => {
+      fs(ctx, rr(-w / 2, y - h, w, h, 14), marca > k ? '#ffe45c' : '#ffffff');
+      const ic = new Path2D(); ic.moveTo(-w / 2, y - h + 10); ic.lineTo(w / 2, y - h + 10); ic.lineTo(w / 2, y - h + 34); for (let x = w / 2; x > -w / 2 + 1; x -= w / 6) ic.quadraticCurveTo(x - w / 24, y - h + 62, x - w / 12, y - h + 38), ic.quadraticCurveTo(x - w / 8, y - h + 24, x - w / 6, y - h + 34); ic.closePath(); fs(ctx, ic, '#f7a8b8', 4);
+    });
+    fs(ctx, el(0, -300, 16, 16), '#e84a5f', 4); fs(ctx, el(-20, -292, 10, 10), '#f7a8b8', 3); fs(ctx, el(20, -292, 10, 10), '#f7a8b8', 3);
+  },
+  // mesa com toalha branca: origem no chão, no centro; o tampo fica em y = -h
+  mesaFesta(ctx, {w = 440, h = 210} = {}) {
+    fs(ctx, rr(-w / 2 + 30, -h + 20, 18, h - 20, 4), '#8a5634'); fs(ctx, rr(w / 2 - 48, -h + 20, 18, h - 20, 4), '#8a5634');
+    const t = new Path2D(); t.moveTo(-w / 2, -h); t.lineTo(w / 2, -h); t.lineTo(w / 2, -h + 120); for (let x = w / 2; x > -w / 2 + 1; x -= w / 5) t.quadraticCurveTo(x - w / 10, -h + 150, x - w / 5, -h + 120); t.closePath(); fs(ctx, t, '#ffffff');
+    fs(ctx, rr(-w / 2 - 12, -h - 14, w + 24, 26, 8), '#fbeef0');
+  },
+  // pratinho com uma fatia de bolo: origem no centro do prato
+  fatia(ctx) {
+    fs(ctx, el(0, 0, 46, 13), '#ffffff', 4);
+    fs(ctx, rr(-26, -40, 50, 36, 3), '#fff6e0', 4); fs(ctx, rr(-26, -48, 50, 12, 4), '#f7a8b8', 3);
+    ctx.strokeStyle = '#e84a5f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-26, -22); ctx.lineTo(24, -22); ctx.stroke();
+  },
+  // massa de pão na bancada: k 0..1 amassa; origem na base
+  massa(ctx, {k = 0} = {}) { fs(ctx, el(0, -26 + 8 * k, 92 + 16 * k, 40 - 10 * k), '#f3e3c3'); ctx.fillStyle = 'rgba(255,255,255,.85)'; for (const [x, y] of [[-130, 4], [120, 2], [150, -6], [-100, -2]]) ctx.fill(el(x, y, 9, 4)); },
+  // livro aberto do padre: origem no centro
+  livro(ctx) { fs(ctx, rr(-46, -30, 92, 60, 6), '#7a2f3a'); fs(ctx, rr(-40, -26, 38, 50, 3), '#fffdf4', 3); fs(ctx, rr(2, -26, 38, 50, 3), '#fffdf4', 3); },
+  // fachada da padaria na rua: vitrine que acende (on) e o toldo; origem no chão, no centro
+  vitrine(ctx, {on = 0} = {}) {
+    if (on) { const g = ctx.createRadialGradient(0, -120, 20, 0, -60, 520); g.addColorStop(0, 'rgba(255,216,119,.5)'); g.addColorStop(1, 'rgba(255,216,119,0)'); ctx.fillStyle = g; ctx.fillRect(-520, -640, 1040, 1100); }
+    fs(ctx, rr(-150, -250, 300, 250, 8), on ? '#ffd877' : '#2a3050', 6);
+    if (on) for (const x of [-80, 0, 80]) fs(ctx, el(x, -40, 44, 18, -0.1), '#e0a35c', 4);
+    ctx.save(); ctx.translate(0, -250); PROPS.toldo(ctx, {text: 'PADARIA', w: 300}); ctx.restore();
+  },
+});
+Object.assign(PROPS, {
+  // ep6: liquidificador com laço (o presente do padrinho) e caixa de presente; origem na base, no centro
+  liquidificador(ctx) {
+    fs(ctx, rr(58, -205, 34, 96, 14), null, 7);
+    const j = new Path2D(); j.moveTo(-44, -70); j.lineTo(-60, -232); j.lineTo(60, -232); j.lineTo(44, -70); j.closePath(); fs(ctx, j, '#d8f1fb');
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-40, -215, 14, 120);
+    fs(ctx, rr(-54, -72, 108, 72, 12), '#e84a5f'); fs(ctx, el(0, -36, 14, 14), '#ffffff', 4); fs(ctx, rr(-66, -252, 132, 26, 8), '#3b3f4a');
+    fs(ctx, el(-34, -278, 34, 20, -0.4), '#ffd23f', 4); fs(ctx, el(34, -278, 34, 20, 0.4), '#ffd23f', 4); fs(ctx, el(0, -272, 14, 14), '#f5c518', 4);
+  },
+  presente(ctx, {c = '#3f7fd6', w = 130, h = 110} = {}) {
+    fs(ctx, rr(-w / 2, -h, w, h, 8), c); fs(ctx, rr(-10, -h, 20, h, 0), '#ffffff', 3); fs(ctx, rr(-w / 2, -h * 0.62, w, 18, 0), '#ffffff', 3);
+    fs(ctx, el(-18, -h - 12, 20, 12, -0.4), '#ffffff', 3); fs(ctx, el(18, -h - 12, 20, 12, 0.4), '#ffffff', 3);
+  },
+});

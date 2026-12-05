@@ -230,10 +230,20 @@ export function painter(tl) {
     bx = clamp(bx + (b.dx || 0), SAFE_X, W - SAFE_X - bw); by = clamp(by + (b.dy || 0), SAFE_TOP - 10, H - 200 - bh);
     for (const rc of placed) if (bx < rc[0] + rc[2] && bx + bw > rc[0] - rc[2] && by < rc[1] + rc[3] && by + bh > rc[1] - rc[3]) by = Math.min(H - 200 - bh, rc[1] + rc[3] + 12);
     o.save(); o.translate(mx, my); o.scale(k, k); o.translate(-mx, -my);
-    const p = new Path2D(); p.roundRect(bx, by, bw, bh, 26);
+    const p = new Path2D();
+    if (b.burst) { // ep6: pensamento vazado — balão de pontas, que treme; a frase em letra grande é a legenda
+      o.translate(Math.sin(t * 47) * 3, Math.cos(t * 53) * 3);
+      const x0 = bx - 8, y0 = by - 8, x1 = bx + bw + 8, y1 = by + bh + 8, st = 40, pts = [];
+      for (let x = x0; x < x1; x += st) pts.push([x, y0, 0, -1]);
+      for (let y = y0; y < y1; y += st) pts.push([x1, y, 1, 0]);
+      for (let x = x1; x > x0; x -= st) pts.push([x, y1, 0, 1]);
+      for (let y = y1; y > y0; y -= st) pts.push([x0, y, -1, 0]);
+      pts.forEach(([x, y, nx, ny], i) => { const d = i % 2 ? 0 : 24 + 8 * Math.sin(i * 3.1), px = x + nx * d, py = y + ny * d; if (i) p.lineTo(px, py); else p.moveTo(px, py); });
+      p.closePath();
+    } else p.roundRect(bx, by, bw, bh, 26);
     const tail = new Path2D(); const tx = clamp(mx, bx + 40, bx + bw - 40); tail.moveTo(tx - 22, by + bh - 4); tail.lineTo(tx + 22, by + bh - 4); tail.lineTo(mx + (side === 'right' ? r * 0.5 : -r * 0.5), my - r * 0.25); tail.closePath();
     o.lineWidth = 10; o.strokeStyle = INK; o.lineJoin = 'round'; o.stroke(p); o.stroke(tail);
-    o.fillStyle = b.fill || '#ffffff'; o.fill(p); o.fill(tail);
+    o.fillStyle = b.fill || (b.burst ? '#ffe45c' : '#ffffff'); o.fill(p); o.fill(tail);
     o.fillStyle = INK; o.textAlign = 'center'; o.textBaseline = 'middle';
     lines.forEach((l, i) => o.fillText(l, bx + bw / 2, by + 17 + lh * (i + 0.5)));
     o.textAlign = 'left'; o.restore();

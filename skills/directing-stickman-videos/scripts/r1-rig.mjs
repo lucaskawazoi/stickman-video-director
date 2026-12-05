@@ -63,6 +63,10 @@ export const EXPR = {
   sleep: {brow: 0, browY: 1, mouth: 'smile', curve: 0.1, lid: 0, closed: 'sleep'},
   grey: {brow: 6, browY: 1, mouth: 'flat', curve: 0, lid: 0.45},
   firm: {brow: 8, browY: 1, mouth: 'flat', curve: 0, lid: 0.3},
+  // ep6 (o bocejo): bocejo de verdade (olhos fechados, boca enorme), bocejo fingido (um olho aberto, conferindo) e o bocejo segurado (bochecha cheia, olho marejado)
+  yawn: {brow: 16, browY: -3, mouth: 'yawn', curve: 1, lid: 0, closed: 'sleep'},
+  fakeyawn: {brow: -10, browY: -3, mouth: 'yawn', curve: 1, lid: 0, wink: true},
+  hold: {brow: 22, browY: 0, mouth: 'flat', curve: 0, lid: 0.3, tears: true, puff: true},
 };
 
 // ---------- drawing primitives ----------
@@ -155,6 +159,12 @@ export function drawCharacter(ctx, spec, st = {}) {
     const ap = new P2D(); ap.roundRect(-P.hw * 0.42, torsoTop + 7, P.hw * 0.84, torsoH + 6, 1.5); fillStroke(ctx, ap, spec.apron);
     ctx.strokeStyle = INK; ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(-P.hw * 0.3, torsoTop + 7); ctx.lineTo(-3, torsoTop + 0.5); ctx.moveTo(P.hw * 0.3, torsoTop + 7); ctx.lineTo(3, torsoTop + 0.5); ctx.stroke();
   }
+  if (spec.tie) { // ep6: gravata; r (graus) entorta
+    ctx.save(); ctx.translate(0, torsoTop + 1.2); ctx.rotate(rad(spec.tie.r || 0));
+    const tp = new P2D(); tp.moveTo(-1.9, 0); tp.lineTo(1.9, 0); tp.lineTo(1.3, 2.6); tp.lineTo(2.7, 13); tp.lineTo(0, 16.5); tp.lineTo(-2.7, 13); tp.lineTo(-1.3, 2.6); tp.closePath();
+    fillStroke(ctx, tp, spec.tie.color || '#e84a5f', 0.7); ctx.restore();
+  }
+  if (spec.collar) fillStroke(ctx, rrect(-3, torsoTop - 0.8, 6, 2.8, 0.8), spec.collar, 0.6); // ep6: colarinho de padre
   if (st.cape) { // knot of the towel at the neck
     const c = st.cape.color || '#e23b3b';
     fillStroke(ctx, ellipse(-2.6, torsoTop + 2.2, 2.6, 1.7, -0.5), c, 0.6); fillStroke(ctx, ellipse(2.6, torsoTop + 2.2, 2.6, 1.7, 0.5), c, 0.6); fillStroke(ctx, circle(0, torsoTop + 1.6, 1.5), dark(c, 0.12), 0.6);
@@ -283,7 +293,7 @@ function drawHead(ctx, spec, R, st) {
   const gaze = st.gaze || [0, 0];
   for (const sg of [-1, 1]) {
     const x = sg * eyeX;
-    if (ex.closed || blink > 0.85) {
+    if (ex.closed || blink > 0.85 || (ex.wink && sg === -1)) {
       ctx.strokeStyle = INK; ctx.lineWidth = R * 0.075; ctx.lineCap = 'round'; ctx.beginPath();
       if (ex.closed === 'happy') { ctx.moveTo(x - erx, eyeY + ery * 0.2); ctx.quadraticCurveTo(x, eyeY - ery * 0.9, x + erx, eyeY + ery * 0.2); }
       else { ctx.moveTo(x - erx, eyeY); ctx.quadraticCurveTo(x, eyeY + ery * 0.6, x + erx, eyeY); }
@@ -318,6 +328,7 @@ function drawHead(ctx, spec, R, st) {
   const nose = new P2D(); const nz = spec.bigNose ? 1.5 : 1;
   nose.ellipse(0, R * 0.2, R * 0.11 * nz, R * 0.09 * nz, 0, 0, Math.PI * 2);
   fillStroke(ctx, nose, dark(spec.skin, 0.12), R * 0.045);
+  if (ex.puff) for (const sg of [-1, 1]) { fillStroke(ctx, ellipse(sg * R * 0.7, R * 0.46, R * 0.28, R * 0.25), spec.skin, R * 0.05); ctx.fillStyle = 'rgba(255,110,120,.42)'; ctx.fill(ellipse(sg * R * 0.72, R * 0.48, R * 0.16, R * 0.12)); }
   // blush
   if (spec.blush) { ctx.fillStyle = 'rgba(255,110,120,.32)'; for (const sg of [-1, 1]) ctx.fill(ellipse(sg * R * 0.6, R * 0.32, R * 0.16, R * 0.09)); }
   // mouth
@@ -338,8 +349,15 @@ function drawHead(ctx, spec, R, st) {
 function drawMouth(ctx, R, ex, talk, spec) {
   const y = R * 0.52;
   let kind = ex.mouth, open = 0;
-  if (talk > 0.05) { open = talk; kind = 'open'; }
+  if (talk > 0.05 && kind !== 'yawn') { open = talk; kind = 'open'; }
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (kind === 'yawn') { // ep6: boca enorme e alta, dentes em cima, língua embaixo; quem fala bocejando mexe só a altura
+    const w = R * 0.3, h = R * (0.3 + 0.04 * talk), cy = y + R * 0.13, m = new P2D(); m.ellipse(0, cy, w, h, 0, 0, Math.PI * 2);
+    ctx.save(); fillStroke(ctx, m, '#6b1f23', R * 0.06); ctx.clip(m);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-w, cy - h, w * 2, h * 0.34); ctx.fillStyle = '#e8737b'; ctx.fill(ellipse(0, cy + h * 0.78, w * 0.72, h * 0.5));
+    ctx.restore(); ctx.strokeStyle = INK; ctx.lineWidth = R * 0.06; ctx.stroke(m);
+    return;
+  }
   if (kind === 'open' || kind === 'wail' || kind === 'grin' || kind === 'o') {
     const w = kind === 'o' ? R * 0.14 : kind === 'grin' ? R * 0.33 : R * 0.26;
     const h = kind === 'o' ? R * 0.2 : kind === 'grin' ? R * 0.26 : R * (0.1 + 0.26 * (open || ex.curve || 0.6));
