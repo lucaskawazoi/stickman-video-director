@@ -834,7 +834,7 @@ Object.assign(PROPS, {
   miniPlacar(ctx, {nome = 'O GENRO', dias = 0, w = 330, teia = false} = {}) {
     fs(ctx, rr(-w / 2, -46, w, 92, 12), '#22252d', 6); txt(ctx, nome, -w / 2 + 20, 2, 42, '#ffffff', 'left'); fs(ctx, rr(w / 2 - 124, -36, 110, 72, 8), '#0b0b0f', 4);
     ctx.save(); ctx.shadowColor = '#ff4d3d'; ctx.shadowBlur = 14; txt(ctx, String(dias), w / 2 - 69, 2, 56, '#ff4d3d'); ctx.restore();
-    if (teia) { ctx.save(); ctx.translate(w / 2 - 124, -36); PROPS.teia(ctx); ctx.restore(); }
+    if (teia) { ctx.save(); ctx.translate(w / 2 - 124, -36); ctx.scale(0.6, 0.6); PROPS.teia(ctx); ctx.restore(); } // pequena: o número continua legível
   },
 });
 
