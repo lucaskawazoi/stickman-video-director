@@ -962,3 +962,32 @@ Object.assign(PROPS, {
     linhas.forEach((l, i) => txt(ctx, l, x0 + w / 2, y0 + size * 0.35 + lh * (i + 0.5), size, INK));
   },
 });
+
+// ===== ep8 («o número na cabeça»): o número de LED que flutua em cima de cada pessoa, a porta do banheiro do quintal e o celular da vó com as três tias
+Object.assign(PROPS, {
+  // origem no centro da plaquinha. «grande»: com a etiqueta FALANDO DE VOCÊ (quadro 0 e planos fechados); pequena: só o algarismo
+  numeroCabeca(ctx, {n = 0, grande = 0, cor = '#ff4d3d'} = {}) {
+    const s = String(n), w = grande ? 320 : 84 + 26 * s.length, h = grande ? 168 : 86;
+    fs(ctx, rr(-w / 2, -h / 2, w, h, 14), '#16181d', 5); fs(ctx, rr(-w / 2 + 10, -h / 2 + 10, w - 20, grande ? 100 : h - 20, 8), '#0b0b0f', 3);
+    ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = 16; txt(ctx, s, 0, grande ? -h / 2 + 62 : 3, grande ? 96 : 60, cor); ctx.restore();
+    if (grande) txt(ctx, 'FALANDO DE VOCÊ', 0, h / 2 - 28, 34, '#ffffff');
+  },
+  // a parede dos fundos da casa com a porta do banheiro aberta (origem no chão, no centro da porta)
+  casaBanheiro(ctx, {w = 330, h = 640} = {}) {
+    fs(ctx, rr(-w / 2 - 250, -h - 70, w + 300, h + 70, 10), '#f1e3c8', 6);                    // a parede se estende para a esquerda, onde fica a plaquinha
+    fs(ctx, rr(-w / 2 + 44, -h + 120, w - 88, h - 120, 8), '#3a2a20', 6);
+    fs(ctx, rr(-w / 2 + 44, -h + 120, 64, h - 120, 6), '#9a6b43', 5); fs(ctx, el(-w / 2 + 92, -h / 2 + 60, 9, 9), '#f2c230', 3);
+    fs(ctx, rr(-w / 2 - 216, -h / 2 - 40, 204, 76, 12), '#ffffff', 5); txt(ctx, 'BANHEIRO', -w / 2 - 114, -h / 2 - 1, 38, INK); // ao lado da porta: o número em cima da cabeça cobre o alto
+  },
+  // o celular da vó em chamada de vídeo: três tias de bobe, espremidas na tela (origem no centro do aparelho)
+  celularTias(ctx, {t = 0} = {}) {
+    fs(ctx, rr(-150, -100, 300, 200, 22), '#22252d', 6); fs(ctx, rr(-136, -86, 272, 172, 10), '#e9f6ff', 4);
+    [[-84, '#c98b5e', '#ff7a90'], [0, '#8a5a3c', '#9fd3f0'], [84, '#e5b48f', '#ffd23f']].forEach(([x, pele, bobe], i) => {
+      const y = 8 + 4 * Math.sin(t * 5 + i * 2);
+      for (const bx of [-24, 0, 24]) fs(ctx, rr(x + bx - 10, y - 62, 20, 26, 9), bobe, 3);                 // os bobes
+      fs(ctx, el(x, y, 36, 40), pele, 4); ctx.fillStyle = INK; ctx.fill(el(x - 12, y - 6, 4.5, 4.5)); ctx.fill(el(x + 12, y - 6, 4.5, 4.5));
+      ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y + 8, 12, 0.15, Math.PI - 0.15); ctx.stroke();
+    });
+    fs(ctx, el(120, -70, 8, 8), '#e23b3b', 3);                                                              // a luzinha de «ao vivo»
+  },
+});
