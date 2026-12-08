@@ -955,9 +955,10 @@ Object.assign(PROPS, {
   // balão de fala que sai de um aparelho (o áudio do Tavinho): origem na ponta do rabicho, que aponta para a esquerda; o balão fica à direita
   balaoAparelho(ctx, {linhas = ['ESSE NATAL', 'EU VOU, MÃE!'], size = 44, lado = 'direita'} = {}) {
     ctx.font = `${size}px R1Caption`; const w = Math.max(...linhas.map(l => ctx.measureText(l).width)) + size * 1.1, lh = size * 1.14, h = lh * linhas.length + size * 0.7;
-    const baixo = lado === 'baixo', x0 = baixo ? -w / 2 : 46, y0 = baixo ? 40 : -h / 2, r = new Path2D();
-    if (baixo) { r.moveTo(0, 0); r.lineTo(-22, y0 + 6); r.lineTo(22, y0 + 6); } else { r.moveTo(0, 0); r.lineTo(x0 + 6, -22); r.lineTo(x0 + 6, 22); } r.closePath();
-    fs(ctx, rr(x0, y0, w, h, 26), '#ffffff', 6); fs(ctx, r, '#ffffff', 6); ctx.fillStyle = '#ffffff'; if (baixo) ctx.fillRect(-18, y0 + 2, 36, 10); else ctx.fillRect(x0 + 2, -18, 10, 36);
+    // «esquerda»: o corpo do balão fica à esquerda da ponta (a voz de quem está fora do quadro, à direita)
+    const baixo = lado === 'baixo', esq = lado === 'esquerda', x0 = baixo ? -w / 2 : esq ? -46 - w : 46, y0 = baixo ? 40 : -h / 2, r = new Path2D(), xb = esq ? x0 + w - 6 : x0 + 6;
+    if (baixo) { r.moveTo(0, 0); r.lineTo(-22, y0 + 6); r.lineTo(22, y0 + 6); } else { r.moveTo(0, 0); r.lineTo(xb, -22); r.lineTo(xb, 22); } r.closePath();
+    fs(ctx, rr(x0, y0, w, h, 26), '#ffffff', 6); fs(ctx, r, '#ffffff', 6); ctx.fillStyle = '#ffffff'; if (baixo) ctx.fillRect(-18, y0 + 2, 36, 10); else ctx.fillRect(esq ? xb - 6 : x0 + 2, -18, 10, 36);
     linhas.forEach((l, i) => txt(ctx, l, x0 + w / 2, y0 + size * 0.35 + lh * (i + 0.5), size, INK));
   },
 });
