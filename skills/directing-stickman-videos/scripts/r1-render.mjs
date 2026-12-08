@@ -367,7 +367,8 @@ export function painter(tl) {
 // ---------- captions: accumulate up to 3 words, break on punctuation/pauses ----------
 export function captionGroups(words, keywords = {}, {max = 3, gap = 0.32, hold = Infinity, punct = false, minShow = 0} = {}) { // minShow: a última palavra de um grupo fica pelo menos N s na tela antes de o grupo seguinte entrar // hold: a legenda some N s depois da última palavra; punct: mantém «?» e «…»
   const groups = []; let cur = null;
-  const clean = s => { const x = s.replace(/["“”«»]/g, '').replace(/^[.,:;!?…]+/g, ''), fim = punct ? (/[?]$/.test(x.replace(/[.,:;!…]+$/g, '')) || /\?[.,:;!…]*$/.test(x) ? '?' : /…[.,:;!]*$/.test(x) ? '…' : '') : ''; return x.replace(/[.,:;!?…]+$/g, '').toUpperCase() + fim; };
+  // punct: ficam «?», «…» e os dois-pontos do fim (a fala que emenda no replay)
+  const clean = s => { const x = s.replace(/["“”«»]/g, '').replace(/^[.,:;!?…]+/g, ''), fim = punct ? (/[?]$/.test(x.replace(/[.,:;!…]+$/g, '')) || /\?[.,:;!…]*$/.test(x) ? '?' : /…[.,:;!]*$/.test(x) ? '…' : /:$/.test(x) ? ':' : '') : ''; return x.replace(/[.,:;!?…]+$/g, '').toUpperCase() + fim; };
   words.forEach((wd, i) => {
     if (wd.hide) { groups.push({words: [{text: '', s: wd.s, e: wd.e}], hidden: true}); cur = null; return; } // palavra dita mas mostrada de outro jeito (letra grande): encerra a legenda anterior
     const text = clean(wd.w); if (!text) return;

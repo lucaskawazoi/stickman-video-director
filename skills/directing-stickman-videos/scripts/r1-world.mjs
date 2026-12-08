@@ -892,11 +892,11 @@ Object.assign(PROPS, {
     for (let i = 0; i < 6; i++) fs(ctx, el(-w / 2 + 20 + i * (w - 40) / 5, -h + (i % 2 ? 14 : 28), 10, 10), ['#e23b3b', '#ffd23f', '#3ddc84'][i % 3], 3);
   },
   // celular na mão: origem no centro. tela: 'toque' (vibrando, t em segundos), 'audio' (a onda de um áudio tocando), 'video' (um rosto dando tchau) ou '' (apagado)
-  celular(ctx, {tela = '', t = 0, skin = '#c98b5e'} = {}) {
+  celular(ctx, {tela = '', t = 0, skin = '#c98b5e', camisa = '#3f7fd6'} = {}) {
     if (tela === 'toque') { ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 6; ctx.lineCap = 'round'; const k = Math.floor(t * 8) % 2; for (const sx of [-1, 1]) for (const r of [22, 40]) { ctx.beginPath(); ctx.arc(sx * 34, -8, r + k * 8, sx < 0 ? Math.PI * 0.78 : -Math.PI * 0.22, sx < 0 ? Math.PI * 1.22 : Math.PI * 0.22); ctx.stroke(); } }
     fs(ctx, rr(-30, -56, 60, 112, 12), '#22252d', 5); fs(ctx, rr(-23, -46, 46, 88, 6), tela ? '#e9f6ff' : '#3b3f4a', 3);
     if (tela === 'audio') { ctx.strokeStyle = '#2e8b57'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 5; i++) { const hh = 8 + 16 * Math.abs(Math.sin(t * 9 + i * 1.3)); ctx.moveTo(-16 + i * 8, -2 - hh); ctx.lineTo(-16 + i * 8, -2 + hh); } ctx.stroke(); }
-    if (tela === 'video') { fs(ctx, el(0, -8, 15, 16), skin, 3); ctx.fillStyle = INK; ctx.fill(el(-5, -11, 2.4, 2.4)); ctx.fill(el(5, -11, 2.4, 2.4)); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, -5, 6, 0.2, Math.PI - 0.2); ctx.stroke(); fs(ctx, rr(-17, 12, 34, 30, 8), '#3f7fd6', 3); }
+    if (tela === 'video') { fs(ctx, el(0, -8, 15, 16), skin, 3); ctx.fillStyle = INK; ctx.fill(el(-5, -11, 2.4, 2.4)); ctx.fill(el(5, -11, 2.4, 2.4)); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, -5, 6, 0.2, Math.PI - 0.2); ctx.stroke(); fs(ctx, rr(-17, 12, 34, 30, 8), camisa, 3); }
   },
   // a caixa de ferramentas do técnico, com o lema na tampa: origem na alça (a mão)
   caixaFerramentas(ctx, {text = 'PLACAR DE MÃE', text2 = 'NÃO ERRA'} = {}) {
@@ -948,5 +948,16 @@ Object.assign(SETS, {
       cores.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * 540, 0, 540, 1920); ctx.fillStyle = dark(c, 0.2); ctx.fillRect(i * 540, chao, 540, 1920 - chao); ctx.fillStyle = light(c, 0.4); ctx.fillRect(i * 540, chao - 26, 540, 26); });
       ctx.fillStyle = INK; ctx.fillRect(532, 0, 16, 1920);
     };
+  },
+});
+
+Object.assign(PROPS, {
+  // balão de fala que sai de um aparelho (o áudio do Tavinho): origem na ponta do rabicho, que aponta para a esquerda; o balão fica à direita
+  balaoAparelho(ctx, {linhas = ['ESSE NATAL', 'EU VOU, MÃE!'], size = 44, lado = 'direita'} = {}) {
+    ctx.font = `${size}px R1Caption`; const w = Math.max(...linhas.map(l => ctx.measureText(l).width)) + size * 1.1, lh = size * 1.14, h = lh * linhas.length + size * 0.7;
+    const baixo = lado === 'baixo', x0 = baixo ? -w / 2 : 46, y0 = baixo ? 40 : -h / 2, r = new Path2D();
+    if (baixo) { r.moveTo(0, 0); r.lineTo(-22, y0 + 6); r.lineTo(22, y0 + 6); } else { r.moveTo(0, 0); r.lineTo(x0 + 6, -22); r.lineTo(x0 + 6, 22); } r.closePath();
+    fs(ctx, rr(x0, y0, w, h, 26), '#ffffff', 6); fs(ctx, r, '#ffffff', 6); ctx.fillStyle = '#ffffff'; if (baixo) ctx.fillRect(-18, y0 + 2, 36, 10); else ctx.fillRect(x0 + 2, -18, 10, 36);
+    linhas.forEach((l, i) => txt(ctx, l, x0 + w / 2, y0 + size * 0.35 + lh * (i + 0.5), size, INK));
   },
 });
