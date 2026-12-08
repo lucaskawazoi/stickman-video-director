@@ -956,9 +956,9 @@ Object.assign(PROPS, {
   balaoAparelho(ctx, {linhas = ['ESSE NATAL', 'EU VOU, MÃE!'], size = 44, lado = 'direita'} = {}) {
     ctx.font = `${size}px R1Caption`; const w = Math.max(...linhas.map(l => ctx.measureText(l).width)) + size * 1.1, lh = size * 1.14, h = lh * linhas.length + size * 0.7;
     // «esquerda»: o corpo do balão fica à esquerda da ponta (a voz de quem está fora do quadro, à direita)
-    const baixo = lado === 'baixo', esq = lado === 'esquerda', x0 = baixo ? -w / 2 : esq ? -46 - w : 46, y0 = baixo ? 40 : -h / 2, r = new Path2D(), xb = esq ? x0 + w - 6 : x0 + 6;
-    if (baixo) { r.moveTo(0, 0); r.lineTo(-22, y0 + 6); r.lineTo(22, y0 + 6); } else { r.moveTo(0, 0); r.lineTo(xb, -22); r.lineTo(xb, 22); } r.closePath();
-    fs(ctx, rr(x0, y0, w, h, 26), '#ffffff', 6); fs(ctx, r, '#ffffff', 6); ctx.fillStyle = '#ffffff'; if (baixo) ctx.fillRect(-18, y0 + 2, 36, 10); else ctx.fillRect(esq ? xb - 6 : x0 + 2, -18, 10, 36);
+    const cima = lado === 'cima', baixo = lado === 'baixo' || cima, esq = lado === 'esquerda', x0 = baixo ? -w / 2 : esq ? -46 - w : 46, y0 = cima ? -40 - h : baixo ? 40 : -h / 2, r = new Path2D(), xb = esq ? x0 + w - 6 : x0 + 6, yb = cima ? y0 + h - 6 : y0 + 6; // «cima»: o corpo fica acima da ponta
+    if (baixo) { r.moveTo(0, 0); r.lineTo(-22, yb); r.lineTo(22, yb); } else { r.moveTo(0, 0); r.lineTo(xb, -22); r.lineTo(xb, 22); } r.closePath();
+    fs(ctx, rr(x0, y0, w, h, 26), '#ffffff', 6); fs(ctx, r, '#ffffff', 6); ctx.fillStyle = '#ffffff'; if (baixo) ctx.fillRect(-18, cima ? yb - 6 : y0 + 2, 36, 10); else ctx.fillRect(esq ? xb - 6 : x0 + 2, -18, 10, 36);
     linhas.forEach((l, i) => txt(ctx, l, x0 + w / 2, y0 + size * 0.35 + lh * (i + 0.5), size, INK));
   },
 });
@@ -979,6 +979,11 @@ Object.assign(PROPS, {
     fs(ctx, rr(-w / 2 + 44, -h + 120, 64, h - 120, 6), '#9a6b43', 5); fs(ctx, el(-w / 2 + 92, -h / 2 + 60, 9, 9), '#f2c230', 3);
     fs(ctx, rr(-w / 2 - 216, -h / 2 - 40, 204, 76, 12), '#ffffff', 5); txt(ctx, 'BANHEIRO', -w / 2 - 114, -h / 2 - 1, 38, INK); // ao lado da porta: o número em cima da cabeça cobre o alto
   },
+  // o encosto de uma cadeira vazia atrás da mesa (origem no centro do encosto)
+  encosto(ctx, {c = '#9a6b43'} = {}) { fs(ctx, rr(-46, -70, 92, 150, 14), c, 5); ctx.strokeStyle = INK; ctx.lineWidth = 4; for (const x of [-18, 18]) { ctx.beginPath(); ctx.moveTo(x, -52); ctx.lineTo(x, 60); ctx.stroke(); } },
+  // um saco de gelo e uma travessa de farofa (origem na base)
+  sacoGelo(ctx) { fs(ctx, rr(-34, -92, 68, 92, 12), '#cfeaff', 4); txt(ctx, 'GELO', 0, -44, 22, '#2b6cb0'); },
+  travessa(ctx) { fs(ctx, el(0, -14, 62, 20), '#e8c36a', 4); fs(ctx, rr(-64, -14, 128, 30, 12), '#f4efe6', 4); },
   // o celular da vó em chamada de vídeo: três tias de bobe, espremidas na tela (origem no centro do aparelho)
   celularTias(ctx, {t = 0} = {}) {
     fs(ctx, rr(-150, -100, 300, 200, 22), '#22252d', 6); fs(ctx, rr(-136, -86, 272, 172, 10), '#e9f6ff', 4);
