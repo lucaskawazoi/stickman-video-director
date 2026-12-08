@@ -688,10 +688,10 @@ Object.assign(PROPS, {
 // ===== ep7 «o placar de visitas» (NM7): a sala da mãe na véspera de Natal. O letreiro é PROP: o número muda no tempo.
 Object.assign(SETS, {
   // lado 'porta': a parede da porta aberta para a noite (à esquerda); lado 'mesa': o outro lado da mesma sala, com a janela
-  salaNatal({lado = 'porta'} = {}) {
+  salaNatal({lado = 'porta', parede = '#f6e3bd', listra = '#efd6a4'} = {}) { // parede/listra: cada casa da rua com a sua cor
     return ctx => {
-      ctx.fillStyle = '#f6e3bd'; ctx.fillRect(0, 0, 1080, 1920);
-      ctx.fillStyle = '#efd6a4'; for (let x = 0; x < 1080; x += 120) ctx.fillRect(x, 0, 60, 1360);
+      ctx.fillStyle = parede; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = listra; for (let x = 0; x < 1080; x += 120) ctx.fillRect(x, 0, 60, 1360);
       ctx.strokeStyle = '#2e8b57'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); for (let x = 0; x < 1080; x += 180) { ctx.moveTo(x, 372); ctx.quadraticCurveTo(x + 90, 432, x + 180, 372); } ctx.stroke(); // festão
       for (let i = 0; i < 12; i++) fs(ctx, el(45 + i * 90, i % 2 ? 374 : 404, 13, 13), ['#e23b3b', '#ffd23f', '#3f7fd6'][i % 3], 3);
       fs(ctx, rr(0, 1318, 1080, 44, 0), '#f4efe6', 4);
@@ -733,7 +733,8 @@ Object.assign(PROPS, {
     for (let x = -w / 2 - 40; x < w / 2; x += 56) { const p = new Path2D(); p.moveTo(x, 46); p.lineTo(x + 28, 46); p.lineTo(x + 56, 12); p.lineTo(x + 28, 12); p.closePath(); ctx.fill(p); } ctx.restore();
     txt(ctx, 'ESTAMOS HÁ', 0, 88, 46, '#ffffff');
     fs(ctx, rr(-170, 116, 340, 136, 12), '#0b0b0f', 5);
-    ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = 24; txt(ctx, String(Math.round(dias)), 0, 190, 124, cor); ctx.restore();
+    ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = 24; txt(ctx, String(Math.round(dias)), 0, 190, dias >= 1000 ? 108 : 124, cor); ctx.restore();
+    if (teia === 'n') { ctx.save(); ctx.translate(-170, 116); ctx.scale(1.5, 1.5); PROPS.teia(ctx); ctx.restore(); } // teia no número grande: ninguém zera há anos
     txt(ctx, `DIAS SEM VISITA ${de}`, 0, 292, 42, '#ffffff'); txt(ctx, nome, 0, 350, 66, '#ffd23f');
     const mw = (w - 16 * (minis.length - 1)) / Math.max(1, minis.length);
     minis.forEach(([nm, d], i) => { const x = -w / 2 + i * (mw + 16);
@@ -834,5 +835,118 @@ Object.assign(PROPS, {
     fs(ctx, rr(-w / 2, -46, w, 92, 12), '#22252d', 6); txt(ctx, nome, -w / 2 + 20, 2, 42, '#ffffff', 'left'); fs(ctx, rr(w / 2 - 124, -36, 110, 72, 8), '#0b0b0f', 4);
     ctx.save(); ctx.shadowColor = '#ff4d3d'; ctx.shadowBlur = 14; txt(ctx, String(dias), w / 2 - 69, 2, 56, '#ff4d3d'); ctx.restore();
     if (teia) { ctx.save(); ctx.translate(w / 2 - 124, -36); PROPS.teia(ctx); ctx.restore(); }
+  },
+});
+
+// ===== ep7, versão longa: o mundo antes do caso (a rua dos placares, os filhos ao telefone, três vizinhas) e o fim (a escada do sobrado)
+Object.assign(SETS, {
+  // a rua da mãe, de noite, de frente: calçada e asfalto (as casas são PROPS casaPlacar, para acenderem uma a uma)
+  ruaNoite() {
+    return ctx => {
+      const g = ctx.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#141a38'); g.addColorStop(1, '#2a3566'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = '#ffffff'; for (let i = 0; i < 24; i++) ctx.fill(el((i * 197) % 1080, 330 + (i * 131) % 430, 3 + i % 3, 3 + i % 3));
+      ctx.fillStyle = '#fff6c9'; ctx.fill(el(900, 470, 50, 50));
+      ctx.fillStyle = '#1c2345'; ctx.fill(el(380, 1300, 760, 520)); ctx.fill(el(980, 1340, 520, 420)); // o morro ao fundo
+      for (let i = 0; i < 26; i++) { const x = 40 + (i * 173) % 1010, y = 870 + (i * 97) % 210 + Math.abs(x - 420) * 0.12;
+        ctx.fillStyle = '#2b3358'; ctx.fillRect(x - 26, y - 34, 52, 40); const t = new Path2D(); t.moveTo(x - 32, y - 34); t.lineTo(x, y - 58); t.lineTo(x + 32, y - 34); t.closePath(); ctx.fill(t);
+        ctx.save(); ctx.shadowColor = '#ff4d3d'; ctx.shadowBlur = 12; ctx.fillStyle = '#ff4d3d'; ctx.fillRect(x - 12, y - 24, 24, 12); ctx.restore(); }
+      ctx.fillStyle = '#46527f'; ctx.fillRect(0, 1500, 1080, 96); ctx.fillStyle = '#5a6699'; ctx.fillRect(0, 1500, 1080, 12);
+      ctx.fillStyle = '#2f3a63'; ctx.fillRect(0, 1596, 1080, 324);
+      ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 10; ctx.setLineDash([70, 60]); ctx.beginPath(); ctx.moveTo(0, 1790); ctx.lineTo(1080, 1790); ctx.stroke(); ctx.setLineDash([]);
+    };
+  },
+  // tela dividida em três faixas (três filhos ao telefone): cada faixa com a sua parede e o seu chão
+  tresFaixas({cores = ['#f7c59f', '#bfe3f5', '#d9c2f0']} = {}) {
+    return ctx => {
+      cores.forEach((c, i) => { const y = i * 640; ctx.fillStyle = c; ctx.fillRect(0, y, 1080, 640); ctx.fillStyle = dark(c, 0.16); ctx.fillRect(0, y + 548, 1080, 92); });
+      ctx.fillStyle = INK; ctx.fillRect(0, 632, 1080, 16); ctx.fillRect(0, 1272, 1080, 16);
+    };
+  },
+  // a escada de fora do sobrado, de noite: sobe da esquerda para a porta da vó, no andar de cima
+  escadaSobrado() {
+    return ctx => {
+      const g = ctx.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#141a38'); g.addColorStop(1, '#232b52'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = '#ffffff'; for (let i = 0; i < 12; i++) ctx.fill(el((i * 211) % 1080, 300 + (i * 97) % 150, 3 + i % 3, 3 + i % 3));
+      fs(ctx, rr(330, 470, 760, 1330, 0), '#3b4474', 6);                                   // a parede do sobrado
+      ctx.fillStyle = '#2f3a63'; ctx.fillRect(0, 1760, 1080, 160); ctx.fillStyle = '#46527f'; ctx.fillRect(0, 1760, 1080, 12);
+      fs(ctx, rr(520, 1300, 250, 460, 8), '#8a5634', 6); fs(ctx, rr(820, 1330, 170, 200, 8), '#ffe2a8', 6); // a porta e a janela da mãe, embaixo
+      const d = new Path2D(); d.moveTo(60, 1760); for (let k = 0; k < 9; k++) { d.lineTo(60 + k * 70, 1760 - (k + 1) * 76); d.lineTo(130 + k * 70, 1760 - (k + 1) * 76); } d.lineTo(900, 1076); d.lineTo(900, 1130); d.lineTo(690, 1130); d.lineTo(240, 1760); d.closePath();
+      fs(ctx, d, '#9aa3b2', 6);                                                             // os degraus e o patamar
+      ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#ffd23f'; ctx.fill(el(805, 850, 210, 290)); ctx.restore();
+      fs(ctx, rr(690, 606, 230, 472, 8), '#8a5634', 8); fs(ctx, rr(712, 628, 186, 450, 4), '#ffe2a8', 4); // a porta da vó, acesa
+      fs(ctx, rr(690, 1064, 230, 24, 6), '#7d5a3a', 4);                                     // o capacho dela
+      for (let i = 0; i < 9; i++) fs(ctx, el(370 + i * 80, i % 2 ? 500 : 516, 12, 12), ['#e23b3b', '#ffd23f', '#3ddc84'][i % 3], 3);
+    };
+  },
+});
+Object.assign(PROPS, {
+  // casa da rua com o placar aceso na janela: origem no chão, no centro. gente = alguém espiando na janela (silhueta)
+  casaPlacar(ctx, {n = 58, cor = '#3b4474', aceso = 1, w = 300, h = 420, gente = 0} = {}) {
+    const t = new Path2D(); t.moveTo(-w / 2 - 24, -h); t.lineTo(0, -h - 120); t.lineTo(w / 2 + 24, -h); t.closePath(); fs(ctx, t, '#7a3b2e', 6);
+    fs(ctx, rr(-w / 2, -h, w, h, 0), cor, 6);
+    if (aceso) { ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = '#ffd23f'; ctx.fill(el(0, -h + 156, w * 0.62, 150)); ctx.restore(); }
+    fs(ctx, rr(-w / 2 + 30, -h + 56, w - 60, 200, 10), '#f4efe6', 6); fs(ctx, rr(-w / 2 + 46, -h + 72, w - 92, 168, 4), aceso ? '#ffe2a8' : '#1a2145', 4);
+    if (aceso) { fs(ctx, rr(-w / 2 + 60, -h + 88, w - 120, 108, 8), '#22252d', 4); ctx.save(); ctx.shadowColor = '#ff4d3d'; ctx.shadowBlur = 16; txt(ctx, String(n), 0, -h + 144, String(n).length > 3 ? 70 : 84, '#ff4d3d'); ctx.restore(); }
+    fs(ctx, rr(-44, -128, 88, 128, 6), gente ? '#ffe2a8' : '#8a5634', 5);
+    if (gente) { ctx.fillStyle = '#141414'; ctx.fill(el(0, -88, 21, 23)); ctx.fill(el(0, -114, 11, 9)); ctx.fill(rr(-27, -68, 54, 68, 14)); }
+    for (let i = 0; i < 6; i++) fs(ctx, el(-w / 2 + 20 + i * (w - 40) / 5, -h + (i % 2 ? 14 : 28), 10, 10), ['#e23b3b', '#ffd23f', '#3ddc84'][i % 3], 3);
+  },
+  // celular na mão: origem no centro. tela: 'toque' (vibrando, t em segundos), 'audio' (a onda de um áudio tocando), 'video' (um rosto dando tchau) ou '' (apagado)
+  celular(ctx, {tela = '', t = 0, skin = '#c98b5e'} = {}) {
+    if (tela === 'toque') { ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 6; ctx.lineCap = 'round'; const k = Math.floor(t * 8) % 2; for (const sx of [-1, 1]) for (const r of [22, 40]) { ctx.beginPath(); ctx.arc(sx * 34, -8, r + k * 8, sx < 0 ? Math.PI * 0.78 : -Math.PI * 0.22, sx < 0 ? Math.PI * 1.22 : Math.PI * 0.22); ctx.stroke(); } }
+    fs(ctx, rr(-30, -56, 60, 112, 12), '#22252d', 5); fs(ctx, rr(-23, -46, 46, 88, 6), tela ? '#e9f6ff' : '#3b3f4a', 3);
+    if (tela === 'audio') { ctx.strokeStyle = '#2e8b57'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 5; i++) { const hh = 8 + 16 * Math.abs(Math.sin(t * 9 + i * 1.3)); ctx.moveTo(-16 + i * 8, -2 - hh); ctx.lineTo(-16 + i * 8, -2 + hh); } ctx.stroke(); }
+    if (tela === 'video') { fs(ctx, el(0, -8, 15, 16), skin, 3); ctx.fillStyle = INK; ctx.fill(el(-5, -11, 2.4, 2.4)); ctx.fill(el(5, -11, 2.4, 2.4)); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, -5, 6, 0.2, Math.PI - 0.2); ctx.stroke(); fs(ctx, rr(-17, 12, 34, 30, 8), '#3f7fd6', 3); }
+  },
+  // a caixa de ferramentas do técnico, com o lema na tampa: origem na alça (a mão)
+  caixaFerramentas(ctx, {text = 'PLACAR DE MÃE', text2 = 'NÃO ERRA'} = {}) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 26, 34, Math.PI, 0); ctx.stroke();
+    fs(ctx, rr(-104, 26, 208, 116, 12), '#e23b3b'); fs(ctx, rr(-104, 26, 208, 40, 10), '#b3261e', 4); fs(ctx, rr(-16, 56, 32, 22, 5), '#ffd23f', 4);
+    txt(ctx, text, 0, text2 ? 96 : 108, 25, '#ffffff'); if (text2) txt(ctx, text2, 0, 124, 25, '#ffd23f');
+  },
+  // carro de lado, passando na rua: origem no chão, no centro. O carroLadoFrente (a lataria da janela para baixo) é desenhado DEPOIS do motorista
+  carroLado(ctx, {c = '#e8925a'} = {}) {
+    const p = new Path2D(); p.moveTo(-250, -40); p.lineTo(-250, -150); p.quadraticCurveTo(-240, -180, -190, -184); p.lineTo(-130, -300); p.lineTo(110, -300); p.lineTo(170, -184); p.lineTo(230, -170); p.quadraticCurveTo(262, -160, 262, -120); p.lineTo(262, -40); p.closePath(); fs(ctx, p, c);
+    fs(ctx, rr(-112, -282, 100, 100, 8), '#9fd3f0', 4); fs(ctx, rr(8, -282, 96, 100, 8), '#1d2547', 4); // vidro de trás e a janela do motorista, aberta
+    ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#fff6c9'; const f = new Path2D(); f.moveTo(262, -130); f.lineTo(560, -40); f.lineTo(560, -190); f.closePath(); ctx.fill(f); ctx.restore();
+  },
+  carroLadoFrente(ctx, {c = '#e8925a'} = {}) {
+    ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = '#141414'; ctx.fill(el(6, 6, 280, 18)); ctx.restore();
+    const p = new Path2D(); p.moveTo(-250, -14); p.lineTo(-250, -150); p.quadraticCurveTo(-240, -180, -190, -184); p.lineTo(170, -184); p.lineTo(230, -170); p.quadraticCurveTo(262, -160, 262, -120); p.lineTo(262, -14); p.closePath(); fs(ctx, p, c);
+    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-6, -184); ctx.lineTo(-6, -20); ctx.moveTo(118, -184); ctx.lineTo(118, -20); ctx.stroke(); fs(ctx, rr(72, -150, 34, 12, 5), '#22252d', 3);
+    fs(ctx, el(246, -128, 12, 18), '#fff6c9', 4);
+    for (const x of [-150, 160]) { fs(ctx, el(x, -36, 50, 50), '#141414'); fs(ctx, el(x, -36, 21, 21), '#c9ced6', 4); }
+  },
+  // a parede da casa da janela para baixo, por cima de quem está à janela: origem no canto de cima, à esquerda (o parapeito)
+  parapeito(ctx, {w = 920, h = 360, cor = '#3b4474'} = {}) { fs(ctx, rr(0, 0, w, h, 0), cor, 6); fs(ctx, rr(96, -18, w - 192, 36, 8), '#f4efe6', 6); },
+  // janela acesa do outro lado da rua, vista de dentro: origem no centro
+  janelaVizinha(ctx, {w = 150, h = 170} = {}) { ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#ffd23f'; ctx.fill(el(0, 0, w * 0.8, h * 0.8)); ctx.restore(); fs(ctx, rr(-w / 2, -h / 2, w, h, 6), '#ffe2a8', 5); },
+  // cartão-postal na parede: origem no centro
+  postal(ctx, {text = 'LISBOA'} = {}) {
+    ctx.save(); ctx.rotate(-0.06); fs(ctx, rr(-120, -84, 240, 168, 6), '#ffffff', 6); fs(ctx, rr(-106, -70, 212, 104, 3), '#9fd3f0', 3);
+    fs(ctx, rr(-70, -22, 120, 50, 10), '#ffd23f', 4); for (const x of [-56, -18]) fs(ctx, rr(x, -12, 26, 22, 3), '#e9f6ff', 3); fs(ctx, rr(20, -12, 18, 22, 3), '#e9f6ff', 3); fs(ctx, el(-40, 30, 10, 10), '#141414', 2); fs(ctx, el(22, 30, 10, 10), '#141414', 2);
+    txt(ctx, text, 0, 60, 36, INK); ctx.restore();
+  },
+  // prateleira com os cartões de Natal do Tavinho, todos iguais, um por ano: origem no centro da tábua
+  cartoes(ctx, {anos = [2021, 2022, 2023, 2024, 2025, 2026], n = 6} = {}) {
+    const w = 150, gap = 18, tot = anos.length * w + (anos.length - 1) * gap; fs(ctx, rr(-tot / 2 - 30, 0, tot + 60, 24, 6), '#8a5634');
+    anos.slice(0, n).forEach((a, i) => { const x = -tot / 2 + i * (w + gap);
+      fs(ctx, rr(x, -214, w, 214, 6), '#fffdf4', 5); const tr = new Path2D(); tr.moveTo(x + w / 2, -196); tr.lineTo(x + w / 2 - 34, -128); tr.lineTo(x + w / 2 + 34, -128); tr.closePath(); fs(ctx, tr, '#2e8b57', 3);
+      txt(ctx, 'ESSE NATAL', x + w / 2, -96, 21, '#c0392b'); txt(ctx, 'EU VOU!', x + w / 2, -68, 25, '#c0392b'); txt(ctx, String(a), x + w / 2, -28, 34, INK); });
+  },
+  // o capacho com letreiro: origem no centro
+  capacho(ctx, {text = 'PISE AQUI', w = 220} = {}) { fs(ctx, rr(-w / 2, -25, w, 50, 8), '#7d5a3a', 5); txt(ctx, text, 0, 2, 30, '#fff6c9'); },
+  // prato coberto com pano de prato (a farofa): origem na base, no centro
+  pratoCoberto(ctx) { fs(ctx, el(0, -8, 78, 16), '#ffffff', 5); const p = new Path2D(); p.moveTo(-64, -12); p.quadraticCurveTo(0, -92, 64, -12); p.closePath(); fs(ctx, p, '#fffdf4', 5); ctx.strokeStyle = '#e23b3b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-40, -30); ctx.quadraticCurveTo(0, -66, 40, -30); ctx.stroke(); },
+  // «z z z» de quem dorme: origem embaixo, à esquerda; t em segundos (os três sobem em fila)
+  zzz(ctx, {t = 0} = {}) { for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i / 3) % 1; ctx.save(); ctx.globalAlpha = Math.sin(k * Math.PI); txt(ctx, 'z', 30 * i + 40 * k, -60 * i - 50 * k, 44 + 14 * i, '#ffffff'); ctx.restore(); } },
+});
+Object.assign(SETS, {
+  // tela dividida ao meio (dois filhos ao telefone, cada um na sua casa): parede, rodapé e chão de cada lado
+  ladoALado({cores = ['#f7c59f', '#bfe3f5'], chao = 1500} = {}) {
+    return ctx => {
+      cores.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * 540, 0, 540, 1920); ctx.fillStyle = dark(c, 0.2); ctx.fillRect(i * 540, chao, 540, 1920 - chao); ctx.fillStyle = light(c, 0.4); ctx.fillRect(i * 540, chao - 26, 540, 26); });
+      ctx.fillStyle = INK; ctx.fillRect(532, 0, 16, 1920);
+    };
   },
 });
