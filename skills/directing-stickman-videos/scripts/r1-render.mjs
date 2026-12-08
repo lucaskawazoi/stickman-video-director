@@ -415,7 +415,7 @@ function mixAudio(tl, video, target) {
   const duck = A.duck ?? {threshold: 0.025, ratio: 5, attack: 12, release: 280};
   filters.push(`${buses.join('')}amix=inputs=${buses.length}:normalize=0[bg]`);
   filters.push(`[bg][vkey]sidechaincompress=threshold=${duck.threshold}:ratio=${duck.ratio}:attack=${duck.attack}:release=${duck.release}:makeup=1[bgd]`);
-  filters.push(`[v][bgd]amix=inputs=2:normalize=0:duration=first,atrim=0:${tl.duration},loudnorm=I=${A.lufs ?? -14}:TP=-2.2:LRA=9,alimiter=limit=0.76:level=false[a]`);
+  filters.push(`[v][bgd]amix=inputs=2:normalize=0:duration=first,atrim=0:${tl.duration},loudnorm=I=${A.lufs ?? -14}:TP=-2.2:LRA=9,alimiter=limit=${A.teto ?? 0.76}:level=false[a]`);
   args.push('-filter_complex', filters.join(';'), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-t', String(tl.duration), target);
   const r = spawnSync('ffmpeg', args, {encoding: 'utf8', maxBuffer: 64 << 20});
   if (r.status !== 0) throw new Error(r.stderr.slice(-3000));
