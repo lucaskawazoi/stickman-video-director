@@ -136,7 +136,7 @@ export function painter(tl) {
     const walkSeg = (a.walk || []).find(([t0, t1]) => t >= t0 && t < t1);
     const walk = walkSeg ? (t - walkSeg[0]) * (walkSeg[2] || 9) : null;
     const st = {
-      pose: poseAt(a, t), expr: stepAt(a.expr, t, a.exprDefault || 'neutral'), talk: talkAt(a, t), blink: stepAt(a.expr, t, a.exprDefault || 'neutral') === 'shock' ? 0 : blinkAt(a, t), // quem está de susto não pisca: olho fechado com boca em «o» parecia bocejo (ep6)
+      pose: poseAt(a, t), expr: stepAt(a.expr, t, a.exprDefault || 'neutral'), talk: talkAt(a, t), blink: stepAt(a.expr, t, a.exprDefault || 'neutral') === 'shock' || stepAt(a.expr, t, a.exprDefault || 'neutral') === 'protest' ? 0 : blinkAt(a, t), // quem está de susto não pisca: olho fechado com boca em «o» parecia bocejo (ep6)
       gaze: stepAt(a.gaze, t, [0, 0]), tilt: stepAt(a.tilt, t, 0) + Math.sin(t * 1.1 + hash(a.id) * 9) * 1.2 + (a.sway ? Math.sin(t * a.sway[0]) * a.sway[1] : 0),
       walk, bob: walk != null ? -Math.abs(Math.sin(walk)) * 1.4 : a.tremor ? Math.sin(t * 38) * a.tremor : a.hop ? -Math.abs(Math.sin(t * a.hop)) * 3 : Math.sin(t * 2.4 + hash(a.id) * 9) * 0.35,
     };
