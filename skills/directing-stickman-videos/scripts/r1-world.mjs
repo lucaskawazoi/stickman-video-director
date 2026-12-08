@@ -811,3 +811,28 @@ Object.assign(PROPS, {
     ctx.stroke();
   },
 });
+Object.assign(SETS, {
+  // ep7: a casa da mãe vista da rua, de noite: a janela acesa por onde a vizinhança lê o placar (o placar e a sirene são PROPS, por cima)
+  fachadaNatal() {
+    return ctx => {
+      const g = ctx.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#141a38'); g.addColorStop(1, '#232b52'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = '#ffffff'; for (let i = 0; i < 14; i++) ctx.fill(el((i * 211) % 1080, 60 + (i * 97) % 260, 3 + i % 3, 3 + i % 3));
+      const telhado = new Path2D(); telhado.moveTo(40, 470); telhado.lineTo(540, 330); telhado.lineTo(1040, 470); telhado.closePath(); fs(ctx, telhado, '#7a3b2e', 6);
+      fs(ctx, rr(80, 470, 920, 1090, 0), '#3b4474', 6);
+      fs(ctx, rr(196, 560, 688, 640, 14), '#f4efe6', 8); fs(ctx, rr(222, 586, 636, 588, 6), '#ffe2a8', 4); // a janela, acesa por dentro
+      for (let i = 0; i < 13; i++) fs(ctx, el(212 + i * 55, i % 2 ? 540 : 556, 12, 12), ['#e23b3b', '#ffd23f', '#3ddc84'][i % 3], 3);
+      ctx.fillStyle = '#2f3a63'; ctx.fillRect(0, 1560, 1080, 360); ctx.fillStyle = '#46527f'; ctx.fillRect(0, 1560, 1080, 12);
+    };
+  },
+});
+Object.assign(PROPS, {
+  seta(ctx, {c = '#ffd23f'} = {}) { const p = new Path2D(); p.moveTo(-26, -150); p.lineTo(26, -150); p.lineTo(26, -60); p.lineTo(64, -60); p.lineTo(0, 0); p.lineTo(-64, -60); p.lineTo(-26, -60); p.closePath(); fs(ctx, p, c, 7); }, // seta para baixo: origem na ponta
+});
+Object.assign(PROPS, {
+  // ep7: uma linha pequena do letreiro, solta (a plaquinha de cada pessoa): origem no centro
+  miniPlacar(ctx, {nome = 'O GENRO', dias = 0, w = 330, teia = false} = {}) {
+    fs(ctx, rr(-w / 2, -46, w, 92, 12), '#22252d', 6); txt(ctx, nome, -w / 2 + 20, 2, 42, '#ffffff', 'left'); fs(ctx, rr(w / 2 - 124, -36, 110, 72, 8), '#0b0b0f', 4);
+    ctx.save(); ctx.shadowColor = '#ff4d3d'; ctx.shadowBlur = 14; txt(ctx, String(dias), w / 2 - 69, 2, 56, '#ff4d3d'); ctx.restore();
+    if (teia) { ctx.save(); ctx.translate(w / 2 - 124, -36); PROPS.teia(ctx); ctx.restore(); }
+  },
+});
