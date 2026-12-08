@@ -242,7 +242,7 @@ export function painter(tl) {
       pts.forEach(([x, y, nx, ny], i) => { const d = i % 2 ? 0 : 24 + 8 * Math.sin(i * 3.1), px = x + nx * d, py = y + ny * d; if (i) p.lineTo(px, py); else p.moveTo(px, py); });
       p.closePath();
     } else p.roundRect(bx, by, bw, bh, 26);
-    const tail = new Path2D(); const tx = clamp(mx, bx + 40, bx + bw - 40); tail.moveTo(tx - 22, by + bh - 4); tail.lineTo(tx + 22, by + bh - 4); tail.lineTo(mx + (side === 'right' ? r * 0.5 : -r * 0.5), my - r * 0.25); tail.closePath();
+    const tail = new Path2D(); const tx = clamp(mx, bx + 40, bx + bw - 40); tail.moveTo(tx - 22, by + bh - 4); tail.lineTo(tx + 22, by + bh - 4); tail.lineTo(side === 'above' ? mx : mx + (side === 'right' ? r * 0.5 : -r * 0.5), side === 'above' ? my - r * 1.5 : my - r * 0.25); tail.closePath();
     o.lineWidth = 10; o.strokeStyle = INK; o.lineJoin = 'round'; o.stroke(p); o.stroke(tail);
     o.fillStyle = b.fill || (b.burst ? '#ffe45c' : '#ffffff'); o.fill(p); o.fill(tail);
     o.fillStyle = INK; o.textAlign = 'center'; o.textBaseline = 'middle';
