@@ -136,7 +136,7 @@ export function painter(tl) {
     const walkSeg = (a.walk || []).find(([t0, t1]) => t >= t0 && t < t1);
     const walk = walkSeg ? (t - walkSeg[0]) * (walkSeg[2] || 9) : null;
     const st = {
-      pose: poseAt(a, t), expr: stepAt(a.expr, t, a.exprDefault || 'neutral'), talk: talkAt(a, t), blink: blinkAt(a, t),
+      pose: poseAt(a, t), expr: stepAt(a.expr, t, a.exprDefault || 'neutral'), talk: talkAt(a, t), blink: stepAt(a.expr, t, a.exprDefault || 'neutral') === 'shock' ? 0 : blinkAt(a, t), // quem está de susto não pisca: olho fechado com boca em «o» parecia bocejo (ep6)
       gaze: stepAt(a.gaze, t, [0, 0]), tilt: stepAt(a.tilt, t, 0) + Math.sin(t * 1.1 + hash(a.id) * 9) * 1.2 + (a.sway ? Math.sin(t * a.sway[0]) * a.sway[1] : 0),
       walk, bob: walk != null ? -Math.abs(Math.sin(walk)) * 1.4 : a.tremor ? Math.sin(t * 38) * a.tremor : a.hop ? -Math.abs(Math.sin(t * a.hop)) * 3 : Math.sin(t * 2.4 + hash(a.id) * 9) * 0.35,
     };
@@ -227,7 +227,8 @@ export function painter(tl) {
     if (side === 'right' && mx + r + 40 + bw > W - SAFE_X) side = 'left';
     if (side === 'left' && mx - r - 40 - bw < SAFE_X) side = 'right';
     let bx = side === 'above' ? mx - bw / 2 : side === 'right' ? mx + r * 0.9 + 30 : mx - r * 0.9 - 30 - bw, by = side === 'above' ? my - r * 2.3 - bh : my - r * 1.3 - bh;
-    bx = clamp(bx + (b.dx || 0), SAFE_X, W - SAFE_X - bw); by = clamp(by + (b.dy || 0), SAFE_TOP - 10, H - 200 - bh);
+    const mg = b.burst ? 40 : 0; // as pontas do balão passam da caixa: folga da borda
+    bx = clamp(bx + (b.dx || 0), SAFE_X + mg, W - SAFE_X - bw - mg); by = clamp(by + (b.dy || 0), SAFE_TOP - 10 + mg * 0.6, H - 200 - bh);
     for (const rc of placed) if (bx < rc[0] + rc[2] && bx + bw > rc[0] - rc[2] && by < rc[1] + rc[3] && by + bh > rc[1] - rc[3]) by = Math.min(H - 200 - bh, rc[1] + rc[3] + 12);
     o.save(); o.translate(mx, my); o.scale(k, k); o.translate(-mx, -my);
     const p = new Path2D();

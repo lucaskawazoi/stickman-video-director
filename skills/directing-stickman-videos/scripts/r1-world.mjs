@@ -659,3 +659,29 @@ Object.assign(PROPS, {
     fs(ctx, el(-18, -h - 12, 20, 12, -0.4), '#ffffff', 3); fs(ctx, el(18, -h - 12, 20, 12, 0.4), '#ffffff', 3);
   },
 });
+Object.assign(SETS, {
+  // ep6: quarto com sol alto na janela (aqui todo mundo dorme até tarde)
+  quartoDia() {
+    return ctx => {
+      ctx.fillStyle = '#f4e3b5'; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = '#ead79f'; for (let x = 0; x < 1080; x += 90) ctx.fillRect(x, 0, 45, 1420);
+      fs(ctx, rr(560, 420, 400, 480, 12), '#f4efe6', 8); fs(ctx, rr(585, 445, 350, 430, 4), '#9fd3f0', 4);
+      ctx.fillStyle = 'rgba(255,224,138,.4)'; ctx.fill(el(760, 570, 112, 112)); ctx.fillStyle = '#ffd23f'; ctx.fill(el(760, 570, 72, 72));
+      ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(760, 445); ctx.lineTo(760, 875); ctx.moveTo(585, 660); ctx.lineTo(935, 660); ctx.stroke();
+      for (const x of [520, 930]) fs(ctx, rr(x, 390, 70, 560, 20), '#3f7fd6', 4);
+      woodFloor(ctx, 1420, '#c99866');
+      const sol = new Path2D(); sol.moveTo(585, 1420); sol.lineTo(935, 1420); sol.lineTo(700, 1920); sol.lineTo(150, 1920); sol.closePath(); ctx.fillStyle = 'rgba(255,236,160,.38)'; ctx.fill(sol);
+    };
+  },
+});
+Object.assign(PROPS, {
+  // ep6: cama vista de lado. Origem no chão, na cabeceira (esquerda); o colchão vai de x=40 a x=760. O cobertor é desenhado depois de quem dorme
+  cama(ctx) {
+    fs(ctx, rr(0, -330, 60, 330, 12), '#8a5634'); fs(ctx, rr(740, -220, 50, 220, 10), '#8a5634');
+    fs(ctx, rr(40, -150, 720, 110, 14), '#f4efe6'); fs(ctx, rr(30, -60, 740, 34, 8), '#6b4a34'); fs(ctx, rr(70, -212, 210, 72, 30), '#ffffff');
+  },
+  cobertor(ctx, {c = '#e84a5f'} = {}) {
+    const p = new Path2D(); p.moveTo(255, -230); p.quadraticCurveTo(500, -270, 760, -215); p.lineTo(768, -60); p.lineTo(255, -60); p.closePath(); fs(ctx, p, c);
+    ctx.strokeStyle = dark(c, 0.2); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(255, -160); ctx.quadraticCurveTo(500, -200, 765, -150); ctx.stroke();
+  },
+});
