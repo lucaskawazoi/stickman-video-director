@@ -685,3 +685,129 @@ Object.assign(PROPS, {
     ctx.strokeStyle = dark(c, 0.2); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(255, -160); ctx.quadraticCurveTo(500, -200, 765, -150); ctx.stroke();
   },
 });
+// ===== ep7 «o placar de visitas» (NM7): a sala da mãe na véspera de Natal. O letreiro é PROP: o número muda no tempo.
+Object.assign(SETS, {
+  // lado 'porta': a parede da porta aberta para a noite (à esquerda); lado 'mesa': o outro lado da mesma sala, com a janela
+  salaNatal({lado = 'porta'} = {}) {
+    return ctx => {
+      ctx.fillStyle = '#f6e3bd'; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = '#efd6a4'; for (let x = 0; x < 1080; x += 120) ctx.fillRect(x, 0, 60, 1360);
+      ctx.strokeStyle = '#2e8b57'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); for (let x = 0; x < 1080; x += 180) { ctx.moveTo(x, 372); ctx.quadraticCurveTo(x + 90, 432, x + 180, 372); } ctx.stroke(); // festão
+      for (let i = 0; i < 12; i++) fs(ctx, el(45 + i * 90, i % 2 ? 374 : 404, 13, 13), ['#e23b3b', '#ffd23f', '#3f7fd6'][i % 3], 3);
+      fs(ctx, rr(0, 1318, 1080, 44, 0), '#f4efe6', 4);
+      if (lado === 'porta') {
+        fs(ctx, rr(36, 470, 316, 892, 10), '#8a5634', 8); ctx.fillStyle = '#1d2547'; ctx.fillRect(62, 496, 264, 866); // batente e a noite lá fora
+        ctx.fillStyle = '#ffffff'; for (const [x, y] of [[100, 560], [250, 610], [180, 700], [290, 800], [120, 860]]) ctx.fill(el(x, y, 4, 4));
+        ctx.fillStyle = '#2f3a63'; ctx.fillRect(62, 1180, 264, 182); ctx.fillStyle = '#46527f'; ctx.fillRect(62, 1180, 264, 10); // a rua
+      } else {
+        fs(ctx, rr(90, 450, 400, 470, 12), '#f4efe6', 8); fs(ctx, rr(116, 476, 348, 418, 4), '#1d2547', 4); // janela para a noite
+        ctx.fillStyle = '#ffffff'; for (const [x, y] of [[160, 540], [300, 520], [420, 600], [220, 640]]) ctx.fill(el(x, y, 4, 4));
+        ctx.fillStyle = '#2b3358'; ctx.fillRect(120, 760, 110, 134); ctx.fillRect(250, 700, 90, 194); ctx.fillRect(360, 780, 100, 114);
+        ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(290, 476); ctx.lineTo(290, 894); ctx.moveTo(116, 685); ctx.lineTo(464, 685); ctx.stroke();
+        for (const x of [60, 462]) fs(ctx, rr(x, 420, 62, 540, 18), '#c0392b', 4);
+      }
+      woodFloor(ctx, 1360);
+      fs(ctx, el(560, 1660, 430, 104), '#c0392b', 5); ctx.strokeStyle = '#f2a4b0'; ctx.lineWidth = 8; ctx.stroke(el(560, 1660, 356, 74));
+      if (lado === 'porta') fs(ctx, rr(84, 1372, 220, 50, 8), '#7d5a3a', 5); // o capacho que zera o placar
+    };
+  },
+  // a rua vista da janela, à noite: o prédio do Júnior aceso, a duas quadras (a seta e os dizeres vão por título, na tela)
+  vistaRua() {
+    return ctx => {
+      const g = ctx.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#141a38'); g.addColorStop(1, '#2a3566'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = '#ffffff'; for (let i = 0; i < 26; i++) ctx.fill(el((i * 197) % 1080, 380 + (i * 131) % 500, 3 + i % 3, 3 + i % 3));
+      ctx.fillStyle = '#fff6c9'; ctx.fill(el(880, 520, 54, 54));
+      const rua = new Path2D(); rua.moveTo(380, 1920); rua.lineTo(1080, 1920); rua.lineTo(1080, 1640); rua.lineTo(640, 1180); rua.lineTo(560, 1180); rua.closePath(); ctx.fillStyle = '#3a4372'; ctx.fill(rua);
+      ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 8; ctx.setLineDash([46, 40]); ctx.beginPath(); ctx.moveTo(760, 1920); ctx.lineTo(600, 1190); ctx.stroke(); ctx.setLineDash([]);
+      for (const [x, y, w, h, c] of [[0, 1330, 400, 590, '#232b52'], [40, 1210, 300, 140, '#1c2345'], [700, 1260, 380, 420, '#232b52'], [430, 1040, 130, 150, '#1c2345']]) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+      fs(ctx, rr(470, 700, 230, 490, 8), '#2f3a6b', 6); // o prédio dele
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 2; c++) { const lit = r === 1 && c === 1; if (lit) { ctx.save(); ctx.globalAlpha = 0.4; ctx.fillStyle = '#ffd23f'; ctx.fill(el(643, 868, 110, 90)); ctx.restore(); } fs(ctx, rr(500 + c * 100, 740 + r * 88, 70, 56, 6), lit ? '#ffd23f' : '#1a2145', 4); }
+    };
+  },
+});
+Object.assign(PROPS, {
+  // letreiro de fábrica («estamos há N dias sem…»): origem no centro do topo; 400 de altura + as linhas pequenas embaixo
+  placar(ctx, {dias = 365, nome = 'JÚNIOR', de = 'DO', minis = [['PAULA', 3], ['GILMAR', 0]], w = 600, cor = '#ff4d3d', teia = -1} = {}) {
+    fs(ctx, rr(-w / 2, 0, w, 400, 18), '#22252d', 8);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-w / 2 + 12, 12, w - 24, 34, 8); ctx.clip(); ctx.fillStyle = '#ffd23f'; ctx.fillRect(-w / 2, 0, w, 60); ctx.fillStyle = '#141414';
+    for (let x = -w / 2 - 40; x < w / 2; x += 56) { const p = new Path2D(); p.moveTo(x, 46); p.lineTo(x + 28, 46); p.lineTo(x + 56, 12); p.lineTo(x + 28, 12); p.closePath(); ctx.fill(p); } ctx.restore();
+    txt(ctx, 'ESTAMOS HÁ', 0, 88, 46, '#ffffff');
+    fs(ctx, rr(-170, 116, 340, 136, 12), '#0b0b0f', 5);
+    ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = 24; txt(ctx, String(Math.round(dias)), 0, 190, 124, cor); ctx.restore();
+    txt(ctx, `DIAS SEM VISITA ${de}`, 0, 292, 42, '#ffffff'); txt(ctx, nome, 0, 350, 66, '#ffd23f');
+    const mw = (w - 16 * (minis.length - 1)) / Math.max(1, minis.length);
+    minis.forEach(([nm, d], i) => { const x = -w / 2 + i * (mw + 16);
+      fs(ctx, rr(x, 414, mw, 86, 12), '#22252d', 6); txt(ctx, nm, x + 18, 460, 40, '#ffffff', 'left'); fs(ctx, rr(x + mw - 118, 424, 104, 66, 8), '#0b0b0f', 4);
+      ctx.save(); ctx.shadowColor = '#ff4d3d'; ctx.shadowBlur = 14; txt(ctx, String(d), x + mw - 66, 460, 52, '#ff4d3d'); ctx.restore();
+      if (teia === i) { ctx.save(); ctx.translate(x + mw - 118, 424); PROPS.teia(ctx); ctx.restore(); } });
+  },
+  // o placar de bolsa da vó, com cabo: origem na ponta do cabo (a mão)
+  placarPortatil(ctx, {dias = 512, texto = 'DIAS SEM VISITA', nome = 'DA MARLENE'} = {}) {
+    fs(ctx, rr(-9, -74, 18, 80, 6), '#8a5634'); fs(ctx, rr(-160, -300, 320, 232, 16), '#22252d', 7); fs(ctx, rr(-116, -284, 232, 108, 10), '#0b0b0f', 4);
+    ctx.save(); ctx.shadowColor = '#ff4d3d'; ctx.shadowBlur = 20; txt(ctx, String(Math.round(dias)), 0, -226, 100, '#ff4d3d'); ctx.restore();
+    txt(ctx, texto, 0, -146, 31, '#ffffff'); txt(ctx, nome, 0, -102, 40, '#ffd23f');
+  },
+  // sirene de giroflex: origem na base; on acende e gira o facho (t em segundos)
+  sirene(ctx, {on = 0, t = 0} = {}) {
+    if (on) { const a = t * 5; ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = '#ff3b30'; for (const d of [0, Math.PI]) { const p = new Path2D(); p.moveTo(0, -46); p.arc(0, -46, 560, a + d - 0.28, a + d + 0.28); p.closePath(); ctx.fill(p); } ctx.restore(); }
+    fs(ctx, rr(-46, -22, 92, 22, 6), '#3b3f4a'); const d = new Path2D(); d.moveTo(-36, -22); d.lineTo(-36, -52); d.quadraticCurveTo(0, -100, 36, -52); d.lineTo(36, -22); d.closePath(); fs(ctx, d, on ? '#ff3b30' : '#b3261e');
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fill(el(-14, -56, 7, 12, 0.4));
+  },
+  // escada de abrir: origem no chão, no centro; degraus em -h/5, -2h/5…
+  escada(ctx, {h = 520} = {}) {
+    const leg = (x0, x1) => { const p = new Path2D(); p.moveTo(x0 - 12, 0); p.lineTo(x1 - 12, -h); p.lineTo(x1 + 12, -h); p.lineTo(x0 + 12, 0); p.closePath(); fs(ctx, p, '#c9ced6'); };
+    leg(120, 14); leg(-120, -14);
+    for (let k = 1; k <= 4; k++) { const half = 120 - 106 * k / 5; fs(ctx, rr(-half - 12, -h * k / 5 - 9, 2 * half + 24, 18, 5), '#9aa3b2', 4); }
+    fs(ctx, rr(-44, -h - 16, 88, 22, 6), '#e8925a');
+  },
+  // sofá: origem no chão, no centro. O sofaFrente (assento) é desenhado DEPOIS de quem senta, para esconder as pernas
+  sofa(ctx, {w = 560, c = '#3f7fd6'} = {}) { fs(ctx, rr(-w / 2, -350, w, 300, 44), c); for (const x of [-w / 2 + 40, w / 2 - 66]) fs(ctx, rr(x, -44, 26, 44, 6), '#5e3b22'); },
+  sofaFrente(ctx, {w = 560, c = '#3f7fd6'} = {}) { fs(ctx, rr(-w / 2 + 24, -176, w - 48, 136, 26), light(c, 0.14)); for (const x of [-w / 2 - 30, w / 2 - 44]) fs(ctx, rr(x, -250, 74, 212, 28), dark(c, 0.12)); },
+  arvoreNatal(ctx) { // origem no chão, no centro
+    fs(ctx, rr(-22, -70, 44, 70, 6), '#8a5634');
+    for (const [y, w2] of [[-70, 190], [-210, 150], [-340, 110]]) { const p = new Path2D(); p.moveTo(-w2, y); p.lineTo(0, y - 190); p.lineTo(w2, y); p.closePath(); fs(ctx, p, '#2e8b57'); }
+    [[-90, -100], [40, -120], [110, -90], [-50, -240], [60, -250], [0, -370], [-30, -160], [80, -180]].forEach(([x, y], i) => fs(ctx, el(x, y, 15, 15), ['#e23b3b', '#ffd23f', '#3f7fd6', '#ffffff'][i % 4], 3));
+    fs(ctx, el(0, -536, 24, 24), '#ffd23f', 4);
+  },
+  panetone(ctx) { // a caixa com alça: origem na alça (a mão)
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 28, 30, Math.PI, 0); ctx.stroke();
+    fs(ctx, rr(-62, 28, 124, 132, 10), '#e23b3b'); fs(ctx, rr(-62, 28, 124, 30, 8), '#ffd23f', 4); fs(ctx, el(0, 104, 38, 32), '#f3d9a0', 4);
+    ctx.fillStyle = '#7a4a2e'; for (const [x, y] of [[-12, 96], [12, 108], [2, 86]]) ctx.fill(el(x, y, 5, 4));
+  },
+  sacola(ctx, {text = 'PAULA'} = {}) { // sacola de roupa lavada com etiqueta: origem na base
+    const p = new Path2D(); p.moveTo(-92, 0); p.lineTo(-112, -150); p.quadraticCurveTo(0, -200, 112, -150); p.lineTo(92, 0); p.closePath();
+    fs(ctx, rr(-70, -206, 140, 40, 8), '#ffffff', 4); fs(ctx, rr(-60, -232, 120, 30, 8), '#f7a8b8', 4); fs(ctx, p, '#9fd3f0');
+    fs(ctx, rr(-84, -112, 168, 66, 8), '#ffffff', 4); txt(ctx, text, 0, -76, 46, INK);
+  },
+  potes(ctx, {n = 3} = {}) { // potes de marmita empilhados: origem na base
+    for (let k = 0; k < n; k++) { const y = -k * 60; fs(ctx, rr(-70, y - 52, 140, 52, 8), '#e6f4fa'); ctx.fillStyle = ['#e8925a', '#8fcf6b', '#f3d36b'][k % 3]; ctx.fill(rr(-62, y - 40, 124, 28, 4)); fs(ctx, rr(-76, y - 62, 152, 16, 6), ['#3f7fd6', '#e23b3b', '#2e8b57'][k % 3], 4); }
+  },
+  mesaCeia(ctx, {w = 560, h = 230} = {}) { // origem no chão, no centro; tampo em y = -h
+    PROPS.mesaFesta(ctx, {w, h});
+    fs(ctx, el(0, -h - 20, 124, 22), '#ffffff', 4); fs(ctx, el(-86, -h - 72, 32, 17, -0.6), '#c9793a', 4); fs(ctx, el(86, -h - 72, 32, 17, 0.6), '#c9793a', 4); fs(ctx, el(0, -h - 66, 84, 56), '#c9793a');
+    fs(ctx, rr(-w / 2 + 26, -h - 52, 124, 42, 12), '#f4efe6'); fs(ctx, el(-w / 2 + 88, -h - 56, 54, 16), '#fffdf4', 3);
+    fs(ctx, rr(w / 2 - 150, -h - 52, 124, 42, 12), '#f4efe6'); fs(ctx, el(w / 2 - 88, -h - 56, 54, 16), '#e0a35c', 3);
+  },
+  carro(ctx, {pisca = 0} = {}) { // de frente, ao longe, visto pela porta: origem no chão, no centro
+    fs(ctx, rr(-80, -180, 160, 80, 22), '#e23b3b'); fs(ctx, rr(-64, -168, 128, 50, 12), '#9fd3f0', 4); fs(ctx, rr(-110, -120, 220, 100, 22), '#e23b3b');
+    for (const x of [-78, 78]) { ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#fff6c9'; ctx.fill(el(x, -62, 62, 42)); ctx.restore(); fs(ctx, el(x, -76, 20, 16), '#fff6c9', 4); fs(ctx, el(x * 1.28, -104, 9, 9), pisca ? '#ffb020' : '#7a5a12', 3); }
+    ctx.fillStyle = '#141414'; ctx.fill(rr(-96, -26, 42, 30, 8)); ctx.fill(rr(54, -26, 42, 30, 8));
+  },
+  controle(ctx) { fs(ctx, rr(-16, -64, 32, 64, 8), '#3b3f4a', 4); fs(ctx, el(0, -44, 9, 9), '#ff3b30', 3); }, // o controle da sirene: origem na base (a mão)
+  bolsa(ctx, {luz = 0, aberta = 0} = {}) { // a bolsa da vó: origem na base, no centro; luz = o vermelho vazando pelo fecho
+    if (luz) { ctx.save(); ctx.globalAlpha = 0.5 * luz; ctx.fillStyle = '#ff3b30'; ctx.fill(el(0, -100, 96, 44)); ctx.restore(); }
+    ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, -92, 44, Math.PI, 0); ctx.stroke();
+    fs(ctx, rr(-70, -92, 140, 92, 16), '#7b2cbf'); fs(ctx, rr(-70, -102, 140, 24, 8), aberta ? '#0b0b0f' : '#5a1f8c', 4); fs(ctx, el(0, -90, 9, 9), '#ffd23f', 3);
+  },
+  confete(ctx, {c = '#ffd23f'} = {}) { fs(ctx, rr(-14, -6, 28, 12, 3), c, 3); },
+  caixaSirenes(ctx, {n = 9} = {}) { // a caixa do técnico com as sirenes que as mães mandaram tirar: origem na base, no centro
+    for (let k = 0; k < n; k++) { ctx.save(); ctx.translate(-140 + (k % 5) * 70, -104 - Math.floor(k / 5) * 40); ctx.scale(0.55, 0.55); PROPS.sirene(ctx, {}); ctx.restore(); }
+    fs(ctx, rr(-180, -110, 360, 110, 10), '#e8925a'); fs(ctx, rr(-180, -110, 360, 26, 8), '#c9793a', 4);
+  },
+  teia(ctx) { // teia de aranha no canto de cima, à esquerda, de um número que não muda há muito tempo: origem no canto
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.beginPath();
+    for (let a = 0; a <= 4; a++) { ctx.moveTo(0, 0); ctx.lineTo(64 * Math.cos(a * Math.PI / 8), 64 * Math.sin(a * Math.PI / 8)); }
+    for (const r of [22, 42, 62]) { ctx.moveTo(r, 0); for (let a = 1; a <= 4; a++) ctx.quadraticCurveTo(r * 0.84 * Math.cos((a - 0.5) * Math.PI / 8), r * 0.84 * Math.sin((a - 0.5) * Math.PI / 8), r * Math.cos(a * Math.PI / 8), r * Math.sin(a * Math.PI / 8)); }
+    ctx.stroke();
+  },
+});
