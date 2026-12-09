@@ -982,6 +982,7 @@ Object.assign(PROPS, {
   // o encosto de uma cadeira vazia atrás da mesa (origem no centro do encosto)
   encosto(ctx, {c = '#9a6b43'} = {}) { fs(ctx, rr(-46, -70, 92, 150, 14), c, 5); ctx.strokeStyle = INK; ctx.lineWidth = 4; for (const x of [-18, 18]) { ctx.beginPath(); ctx.moveTo(x, -52); ctx.lineTo(x, 60); ctx.stroke(); } },
   // um saco de gelo e uma travessa de farofa (origem na base)
+  guardanapo(ctx) { fs(ctx, rr(-28, -28, 56, 56, 6), '#ffffff', 4); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-28, 28); ctx.lineTo(28, -28); ctx.stroke(); }, // dobrado, na mão (origem no centro)
   sacoGelo(ctx) { fs(ctx, rr(-34, -92, 68, 92, 12), '#cfeaff', 4); txt(ctx, 'GELO', 0, -44, 22, '#2b6cb0'); },
   travessa(ctx) { fs(ctx, el(0, -14, 62, 20), '#e8c36a', 4); fs(ctx, rr(-64, -14, 128, 30, 12), '#f4efe6', 4); },
   // o celular da vó em chamada de vídeo: três tias de bobe, espremidas na tela (origem no centro do aparelho)
