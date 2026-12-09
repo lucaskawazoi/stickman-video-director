@@ -967,17 +967,17 @@ Object.assign(PROPS, {
 Object.assign(PROPS, {
   // origem no centro da plaquinha. «grande»: com a etiqueta FALANDO DE VOCÊ (quadro 0 e planos fechados); pequena: só o algarismo
   numeroCabeca(ctx, {n = 0, grande = 0, cor = '#ff4d3d'} = {}) {
-    const s = String(n), w = grande ? 320 : 84 + 26 * s.length, h = grande ? 168 : 86;
-    fs(ctx, rr(-w / 2, -h / 2, w, h, 14), '#16181d', 5); fs(ctx, rr(-w / 2 + 10, -h / 2 + 10, w - 20, grande ? 100 : h - 20, 8), '#0b0b0f', 3);
-    ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = 16; txt(ctx, s, 0, grande ? -h / 2 + 62 : 3, grande ? 96 : 60, cor); ctx.restore();
-    if (grande) txt(ctx, 'FALANDO DE VOCÊ', 0, h / 2 - 28, 34, '#ffffff');
+    const s = String(n), w = grande ? 380 : 84 + 26 * s.length, h = grande ? 196 : 86;   // grande: a etiqueta tem de ser lida em 1 s no quadro aberto (44 px)
+    fs(ctx, rr(-w / 2, -h / 2, w, h, 14), '#16181d', 5); fs(ctx, rr(-w / 2 + 10, -h / 2 + 10, w - 20, grande ? 118 : h - 20, 8), '#0b0b0f', 3);
+    ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = 16; txt(ctx, s, 0, grande ? -h / 2 + 72 : 3, grande ? 112 : 60, cor); ctx.restore();
+    if (grande) txt(ctx, 'FALANDO DE VOCÊ', 0, h / 2 - 33, 44, '#ffffff');
   },
   // a parede dos fundos da casa com a porta do banheiro aberta (origem no chão, no centro da porta)
   casaBanheiro(ctx, {w = 330, h = 640} = {}) {
-    fs(ctx, rr(-w / 2 - 250, -h - 70, w + 300, h + 70, 10), '#f1e3c8', 6);                    // a parede se estende para a esquerda, onde fica a plaquinha
+    fs(ctx, rr(-w / 2 - 330, -h - 272, w + 380, h + 272, 10), '#f1e3c8', 6);                  // parede alta e larga para a esquerda: a plaquinha fica no alto, fora da faixa da legenda nos planos fechados
     fs(ctx, rr(-w / 2 + 44, -h + 120, w - 88, h - 120, 8), '#3a2a20', 6);
     fs(ctx, rr(-w / 2 + 44, -h + 120, 64, h - 120, 6), '#9a6b43', 5); fs(ctx, el(-w / 2 + 92, -h / 2 + 60, 9, 9), '#f2c230', 3);
-    fs(ctx, rr(-w / 2 - 216, -h / 2 - 40, 204, 76, 12), '#ffffff', 5); txt(ctx, 'BANHEIRO', -w / 2 - 114, -h / 2 - 1, 38, INK); // ao lado da porta: o número em cima da cabeça cobre o alto
+    fs(ctx, rr(-w / 2 - 309, -h - 235, 204, 76, 12), '#ffffff', 5); txt(ctx, 'BANHEIRO', -w / 2 - 207, -h - 196, 38, INK); // no alto, à esquerda da porta: o número em cima da cabeça cobre o alto da porta
   },
   // o encosto de uma cadeira vazia atrás da mesa (origem no centro do encosto)
   encosto(ctx, {c = '#9a6b43'} = {}) { fs(ctx, rr(-46, -70, 92, 150, 14), c, 5); ctx.strokeStyle = INK; ctx.lineWidth = 4; for (const x of [-18, 18]) { ctx.beginPath(); ctx.moveTo(x, -52); ctx.lineTo(x, 60); ctx.stroke(); } },
